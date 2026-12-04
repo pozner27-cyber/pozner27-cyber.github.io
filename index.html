@@ -924,7 +924,7 @@ document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('.vc
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('.vc'))vField(e)});
 
 /* ---------- live sharing between family phones (Firebase Realtime Database) ---------- */
-const FB_CONFIG=null;
+const FB_CONFIG={apiKey:"AIzaSyC-1P373N0inVF9hgIR5I4dXLh2GQlaTwQ",authDomain:"homezy-dbef3.firebaseapp.com",databaseURL:"https://homezy-dbef3-default-rtdb.europe-west1.firebasedatabase.app",projectId:"homezy-dbef3",storageBucket:"homezy-dbef3.firebasestorage.app",messagingSenderId:"661499466336",appId:"1:661499466336:web:e461d6b765eb784a462905"};
 const FBV='10.12.2';
 const COLS=['members','cats','rec','tx','wish'];
 const SY={on:false,ready:false,db:null,fb:null,hid:null,code:null,uid:null,last:{},applying:false,online:false,count:1,err:''};
