@@ -270,6 +270,56 @@ details.card summary::-webkit-details-marker{display:none}
 @media (min-width:600px){.top h1{font-size:32px}}
 </style></head>
 <body>
+<div id="splash" aria-hidden="true">
+ <style>
+ #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg,#a9dcff 0%,#c9d2ff 55%,#e9e2ff 100%);overflow:hidden;transition:opacity .5s ease,transform .5s ease;font-family:Fredoka,"Varela Round",Rubik,Arial,sans-serif;cursor:pointer}
+ #splash.out{opacity:0;transform:scale(1.06);pointer-events:none}
+ .sp-sun{position:absolute;top:9%;left:12%;width:110px;height:110px}
+ .sp-sun .r{transform-origin:55px 55px;animation:spSpin 8s linear infinite}
+ .sp-cloud{position:absolute;fill:#fff;opacity:.95;animation:spDrift linear infinite}
+ .sp-hills{position:absolute;bottom:0;left:0;width:100%;height:30%}
+ .sp-stage{position:relative;width:230px;height:230px;margin-top:-6vh}
+ .sp-house{position:absolute;inset:0;z-index:2;animation:spDrop .9s cubic-bezier(.34,1.56,.64,1) both .15s;transform-origin:50% 100%}
+ .sp-house .eye{transform-box:fill-box;transform-origin:center;animation:spBlink 1.6s 1.2s both}
+ .sp-shadow{position:absolute;left:50%;bottom:6px;width:150px;height:16px;margin-left:-75px;border-radius:50%;background:rgba(45,42,74,.15);animation:spShadow .9s cubic-bezier(.34,1.56,.64,1) both .15s}
+ .sp-coin{position:absolute;z-index:1;top:-40px;opacity:0;width:34px;height:34px;border-radius:50%;background:#ffc94d;border:4px solid #f0a800;color:#b37800;font-weight:700;font-size:17px;display:grid;place-items:center;animation:spCoin .8s cubic-bezier(.55,0,1,.45) both}
+ .sp-coin.c1{left:78px;animation-delay:.95s}.sp-coin.c2{left:100px;animation-delay:1.15s}.sp-coin.c3{left:122px;animation-delay:1.35s}
+ .sp-title{display:flex;direction:ltr;font-size:58px;font-weight:700;color:#2d2a4a;letter-spacing:-1px;margin-top:8px}
+ .sp-title span{display:inline-block;animation:spPop .5s cubic-bezier(.34,1.56,.64,1) both}
+ .sp-tag{font-size:19px;font-weight:500;color:#5b5a7c;animation:spFade .6s ease both 1.5s}
+ .sp-spark{position:absolute;z-index:3;width:10px;height:10px;border-radius:50%;opacity:0;animation:spBurst .9s ease-out both}
+ @keyframes spSpin{to{transform:rotate(360deg)}}
+ @keyframes spDrift{from{transform:translateX(-160px)}to{transform:translateX(110vw)}}
+ @keyframes spDrop{0%{transform:translateY(-70vh) scale(.9)}60%{transform:translateY(0) scale(1.06,.9)}80%{transform:scale(.97,1.04)}100%{transform:none}}
+ @keyframes spShadow{0%{transform:scale(.2);opacity:0}60%{transform:scale(1.1);opacity:1}100%{transform:none;opacity:1}}
+ @keyframes spBlink{0%,40%,60%,100%{transform:scaleY(1)}50%{transform:scaleY(.1)}}
+ @keyframes spCoin{0%{transform:translateY(-30px) rotateY(0);opacity:0}15%{opacity:1}100%{transform:translateY(110px) rotateY(540deg);opacity:1}}
+ @keyframes spPop{from{transform:translateY(24px) scale(.3);opacity:0}}
+ @keyframes spFade{from{opacity:0;transform:translateY(8px)}}
+ @keyframes spBurst{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.3)}}
+ @media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+ </style>
+ <svg class="sp-sun" viewBox="0 0 110 110"><g class="r" stroke="#ffd24d" stroke-width="7" stroke-linecap="round"><path d="M55 6v12M55 92v12M6 55h12M92 55h12M20 20l9 9M81 81l9 9M20 90l9-9M81 29l9-9"/></g><circle cx="55" cy="55" r="27" fill="#ffd24d"/><circle cx="46" cy="52" r="3" fill="#7a4d00"/><circle cx="64" cy="52" r="3" fill="#7a4d00"/><path d="M45 62q10 8 20 0" stroke="#7a4d00" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+ <svg class="sp-cloud" style="top:16%;width:120px;animation-duration:16s;animation-delay:-4s" viewBox="0 0 120 50"><ellipse cx="60" cy="34" rx="52" ry="16"/><circle cx="42" cy="24" r="18"/><circle cx="72" cy="20" r="22"/></svg>
+ <svg class="sp-cloud" style="top:30%;width:80px;animation-duration:22s;animation-delay:-14s" viewBox="0 0 120 50"><ellipse cx="60" cy="34" rx="52" ry="16"/><circle cx="42" cy="24" r="18"/><circle cx="72" cy="20" r="22"/></svg>
+ <svg class="sp-hills" viewBox="0 0 400 120" preserveAspectRatio="none"><ellipse cx="90" cy="140" rx="230" ry="95" fill="#9be5b8"/><ellipse cx="330" cy="150" rx="250" ry="100" fill="#6fd19a"/></svg>
+ <div class="sp-stage">
+  <div class="sp-shadow"></div>
+  <svg class="sp-house" viewBox="100 110 312 320"><rect x="316" y="150" width="38" height="84" rx="10" fill="#f07f94"/><rect x="142" y="232" width="228" height="182" rx="30" fill="#fff"/><path d="M118 254 256 132 394 254" fill="#ff8fab" stroke="#ff6f95" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/><path d="M140 250 256 148 372 250z" fill="#ff8fab"/><ellipse class="eye" cx="212" cy="312" rx="14" ry="18" fill="#2d2a4a"/><ellipse class="eye" cx="300" cy="312" rx="14" ry="18" fill="#2d2a4a"/><circle cx="217" cy="305" r="4.5" fill="#fff"/><circle cx="305" cy="305" r="4.5" fill="#fff"/><circle cx="182" cy="346" r="15" fill="#ff8fab" opacity=".6"/><circle cx="330" cy="346" r="15" fill="#ff8fab" opacity=".6"/><path d="M224 350q32 30 64 0" fill="none" stroke="#2d2a4a" stroke-width="13" stroke-linecap="round"/></svg>
+  <div class="sp-coin c1">₪</div><div class="sp-coin c2">₪</div><div class="sp-coin c3">₪</div>
+ </div>
+ <div class="sp-title"><span style="animation-delay:1.05s">H</span><span style="animation-delay:1.12s">o</span><span style="animation-delay:1.19s">m</span><span style="animation-delay:1.26s">e</span><span style="animation-delay:1.33s">z</span><span style="animation-delay:1.40s">y</span></div>
+ <div class="sp-tag">התקציב של הבית, ביחד</div>
+ <script>
+ (function(){var s=document.getElementById('splash');if(!s)return;var done=false;
+  var st=s.querySelector('.sp-stage'),cs=['#5b6cff','#ffc94d','#ff8fab','#5fd3a5','#7cc8ff'];
+  setTimeout(function(){for(var i=0;i<14;i++){var d=document.createElement('i');d.className='sp-spark';var a=Math.random()*6.28,v=70+Math.random()*70;d.style.cssText='left:'+(105+Math.random()*20)+'px;top:'+(20+Math.random()*20)+'px;background:'+cs[i%5]+';--x:'+Math.round(Math.cos(a)*v)+'px;--y:'+Math.round(Math.sin(a)*v-30)+'px;animation-delay:'+(Math.random()*.1).toFixed(2)+'s';st.appendChild(d)}},1750);
+  function hide(){if(done)return;done=true;s.classList.add('out');setTimeout(function(){s.remove()},520)}
+  var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  setTimeout(hide,reduce?900:2700);s.addEventListener('click',hide);})();
+ </script>
+</div>
+
 <div class="app">
   <header class="top">
     <div><small id="hSub">תקציב משק הבית</small><h1 id="hTitle">Homezy</h1><span id="syncBadge" class="sbadge" hidden></span></div>
