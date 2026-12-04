@@ -254,6 +254,11 @@ details.card summary::-webkit-details-marker{display:none}
 
 .start h2{font-size:19px}.sn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--priS);color:var(--pri);font-weight:700}.sn.ok{background:var(--inc);color:#fff}.sn svg{width:18px;height:18px}
 .vkb{display:block;margin:8px auto 0;color:var(--pri);font-size:14px;min-height:36px;text-decoration:underline}
+
+.sbadge{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--mut);background:var(--soft);border-radius:999px;padding:2px 10px;margin-top:4px}
+.sbadge i{width:8px;height:8px;border-radius:50%;background:#e8b10f}.sbadge.on{color:var(--inc)}.sbadge.on i{background:var(--inc)}
+.syst{display:flex;align-items:center;gap:8px}.sdot{width:10px;height:10px;border-radius:50%;background:#e8b10f;flex:none}.sdot.on{background:var(--inc)}
+.scode{font-family:ui-monospace,Menlo,monospace;font-size:18px;font-weight:700;letter-spacing:1px;text-align:center;background:var(--soft);border-radius:14px;padding:12px;user-select:all;word-break:break-all}
 .guess{margin:0 0 10px;font-size:13px;color:#8a5a00;background:#fff1c7;padding:4px 10px;border-radius:999px;display:inline-block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 2px}
@@ -267,7 +272,7 @@ details.card summary::-webkit-details-marker{display:none}
 <body>
 <div class="app">
   <header class="top">
-    <div><small id="hSub">תקציב משק הבית</small><h1 id="hTitle">Homezy</h1></div>
+    <div><small id="hSub">תקציב משק הבית</small><h1 id="hTitle">Homezy</h1><span id="syncBadge" class="sbadge" hidden></span></div>
     <button class="ib" data-act="settings" aria-label="הגדרות, קטגוריות וגיבוי"><i data-ic="gear"></i></button>
   </header>
   <div id="monthBar" class="mbar"></div>
@@ -407,7 +412,7 @@ const UI={tab:'home',ym:CUR,txMode:'var',cat:'',q:'',wishSort:'prio'};
 try{const t=localStorage.getItem(K+'.tab');if(t&&['home','tx','fam','wish'].includes(t))UI.tab=t}catch(e){}
 function persist(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){store=false}}
 const cache=new Map();
-function commit(){cache.clear();persist();render()}
+function commit(){cache.clear();persist();render();syncPush()}
 let undoSnap=null;const snap=()=>{undoSnap=JSON.stringify(S)};
 let tt;function toast(msg,undo){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${undo&&undoSnap?'<button data-act="undo">ביטול</button>':''}`;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),5000)}
 let dl=null;const TOP=(()=>{try{return window.top===window}catch(e){return false}})();let bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();bip=e});const STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -666,7 +671,7 @@ function openBuy(w){
 function openSettings(){
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
  const inst=STANDALONE?`<p class="note" style="margin:0">Homezy מותקנת במכשיר הזה. אפשר לפתוח אותה מהאייקון במסך הבית.</p>`:bip?`<p class="note" style="margin:0 0 12px">התקינו את Homezy כאפליקציה עם אייקון משלה, שנפתחת במסך מלא ועובדת גם בלי אינטרנט.</p><button class="btn wide" data-act="install">${ic('down')}התקנת Homezy</button>`:`<p class="note" style="margin:0">${ios?'באייפון: פתחו את הדף ב-Safari, לחצו על כפתור השיתוף ובחרו "הוספה למסך הבית".':'באנדרואיד: פתחו את הדף ב-Chrome, לחצו על התפריט ⋮ ובחרו "התקנת אפליקציה" או "הוספה למסך הבית".'}</p>`;
- const html=`<h3 class="dh" style="margin-top:4px">התקנה בטלפון</h3><div class="card flat">${inst}</div><h3 class="dh">גיבוי ושחזור</h3><div class="card flat"><p class="note" style="margin:0 0 12px">הנתונים נשמרים אוטומטית בדפדפן הזה. כדאי לשמור גיבוי מדי פעם – כך אפשר גם להעביר את הנתונים לטלפון או למחשב אחר.</p>
+ const html=syncSection()+`<h3 class="dh">התקנה בטלפון</h3><div class="card flat">${inst}</div><h3 class="dh">גיבוי ושחזור</h3><div class="card flat"><p class="note" style="margin:0 0 12px">הנתונים נשמרים אוטומטית בדפדפן הזה. כדאי לשמור גיבוי מדי פעם – כך אפשר גם להעביר את הנתונים לטלפון או למחשב אחר.</p>
  <div class="row2">${dl||TOP?`<button class="btn" data-act="dlBackup">${ic('down')}הורדת גיבוי</button>`:''}<button class="btn ghost" data-act="copyBackup">${ic('copy')}העתקת גיבוי</button></div>
  <div class="f" style="margin-top:16px"><label class="fl">שחזור מקובץ גיבוי<input type="file" id="impFile" accept=".json,application/json,text/plain"></label>
  <label class="fl">או הדבקת טקסט גיבוי<textarea id="impText" dir="ltr"></textarea></label><button class="btn ghost wide" data-act="importText">שחזור מהטקסט</button><p class="err" id="impErr" hidden></p></div></div>
@@ -918,9 +923,92 @@ const vField=e=>{const el=e.target;if(!el.dataset||el.dataset.f==null||!V.items)
 document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('.vc'))vField(e)});
 document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('.vc'))vField(e)});
 
-if(fresh)persist();
+/* ---------- live sharing between family phones (Firebase Realtime Database) ---------- */
+const FB_CONFIG=null;
+const FBV='10.12.2';
+const COLS=['members','cats','rec','tx','wish'];
+const SY={on:false,ready:false,db:null,fb:null,hid:null,code:null,uid:null,last:{},applying:false,online:false,count:1,err:''};
+const syncKey=K+'.sync';
+const loadSync=()=>{try{return JSON.parse(localStorage.getItem(syncKey)||'null')}catch(e){return null}};
+const saveSync=v=>{try{v?localStorage.setItem(syncKey,JSON.stringify(v)):localStorage.removeItem(syncKey)}catch(e){}};
+const rid=n=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',b=crypto.getRandomValues(new Uint8Array(n));return [...b].map(x=>a[x%a.length]).join('')};
+const clean=it=>JSON.stringify(it,(k,v)=>v===null?undefined:v);
+function stampOrder(){for(const c of COLS)(S[c]||[]).forEach((it,i)=>{if(typeof it._i!=='number')it._i=Date.now()+i})}
+function lastOf(){const L={};for(const c of COLS){L[c]={};for(const it of S[c]||[])L[c][it.id]=clean(it)}return L}
+function mapOf(c){const o={};for(const it of S[c]||[])o[it.id]=JSON.parse(clean(it));return o}
+function syncErr(e){const c=(e&&(e.code||e.message))||String(e);
+ if(/PERMISSION_DENIED|permission/i.test(c))return 'קוד ההזמנה לא נכון, או שאין הרשאה. בדקו את הקוד ונסו שוב.';
+ if(c==='nocfg')return 'השיתוף עוד לא הופעל בגרסה הזו.';
+ if(/network|offline|unavailable/i.test(c))return 'אין חיבור לאינטרנט. נסו שוב כשיש חיבור.';
+ return 'החיבור לשיתוף לא הצליח ('+c+').'}
+async function fbInit(){if(SY.fb)return SY.fb;if(!FB_CONFIG)throw new Error('nocfg');
+ const base='https://www.gstatic.com/firebasejs/'+FBV+'/';
+ const [app,auth,db]=await Promise.all([import(base+'firebase-app.js'),import(base+'firebase-auth.js'),import(base+'firebase-database.js')]);
+ const a=app.initializeApp(FB_CONFIG);const au=auth.getAuth(a);
+ const user=au.currentUser||await new Promise(r=>{const un=auth.onAuthStateChanged(au,u=>{un();r(u)})})||(await auth.signInAnonymously(au)).user;
+ SY.uid=user.uid;SY.db=db.getDatabase(a);SY.fb=db;return db}
+function syncPush(){if(!SY.on||!SY.ready||SY.applying)return;stampOrder();const up={},now=lastOf();
+ for(const c of COLS){const cur=now[c],old=SY.last[c]||{};
+  for(const id in cur)if(cur[id]!==old[id])up['data/'+c+'/'+id]=JSON.parse(cur[id]);
+  for(const id in old)if(!(id in cur))up['data/'+c+'/'+id]=null}
+ SY.last=now;if(!Object.keys(up).length)return;
+ SY.fb.update(SY.fb.ref(SY.db,'households/'+SY.hid),up).catch(e=>{SY.err=syncErr(e);toast(SY.err)})}
+function syncListen(){const db=SY.fb,base='households/'+SY.hid;
+ db.onValue(db.ref(SY.db,base+'/data'),snap=>{const v=snap.val()||{};
+  SY.applying=true;
+  for(const c of COLS)S[c]=Object.values(v[c]||{}).sort((a,b)=>(a._i||0)-(b._i||0));
+  if(!S.members.some(m=>m.id==='all'))S.members.unshift({id:'all',name:'כלל הבית',role:'home',label:'הוצאות משותפות',color:'#64748b',_i:0});
+  if(!S.cats.length)S.cats=CATS0.map(c=>({...c}));
+  const now=lastOf(),changed=SY.ready&&COLS.some(c=>JSON.stringify(now[c])!==JSON.stringify(SY.last[c]||{}));
+  SY.last=now;cache.clear();persist();SY.applying=false;SY.ready=true;render();syncPaint();
+  if(changed)toast('עודכן ממכשיר אחר')},e=>{SY.err=syncErr(e);syncPaint()});
+ db.onValue(db.ref(SY.db,base+'/members'),s=>{SY.count=Object.keys(s.val()||{}).length||1;syncPaint()},()=>{});
+ db.onValue(db.ref(SY.db,'.info/connected'),s=>{SY.online=!!s.val();syncPaint()})}
+async function syncCreate(){SY.err='';try{const db=await fbInit();const hid=rid(10),code=rid(8),base='households/'+hid;
+ await db.update(db.ref(SY.db),{[base+'/joinCode']:code,[base+'/members/'+SY.uid]:code});
+ stampOrder();persist();const data={};for(const c of COLS)data[c]=mapOf(c);
+ await db.set(db.ref(SY.db,base+'/data'),data);
+ Object.assign(SY,{on:true,hid,code,last:lastOf()});saveSync({hid,code});syncListen();openSettings();toast('נוצר תקציב משותף – עכשיו אפשר להזמין')}
+ catch(e){SY.err=syncErr(e);openSettings()}}
+async function syncJoin(str){SY.err='';const m=String(str||'').trim().toUpperCase().match(/([A-Z0-9]{10})\W*([A-Z0-9]{8})/);
+ if(!m){SY.err='קוד ההזמנה לא תקין. הוא נראה כך: ABCDEFGHJK-ABCDEFGH';openSettings();return}
+ const [,hid,code]=m;try{const db=await fbInit();
+ await db.set(db.ref(SY.db,'households/'+hid+'/members/'+SY.uid),code);
+ snap();Object.assign(SY,{on:true,hid,code,ready:false,last:{}});saveSync({hid,code});syncListen();closeSheet();toast('הצטרפתם לתקציב המשותף!')}
+ catch(e){SY.err=syncErr(e);openSettings()}}
+async function syncResume(){const s=loadSync();if(!s||!FB_CONFIG)return;Object.assign(SY,{on:true,hid:s.hid,code:s.code,ready:false,last:{}});syncPaint();
+ try{const db=await fbInit();await db.set(db.ref(SY.db,'households/'+s.hid+'/members/'+SY.uid),s.code);syncListen()}
+ catch(e){SY.err=syncErr(e);syncPaint()}}
+async function syncLeave(){try{if(SY.fb)await SY.fb.remove(SY.fb.ref(SY.db,'households/'+SY.hid+'/members/'+SY.uid))}catch(e){}
+ saveSync(null);location.reload()}
+function syncLink(){return location.origin+location.pathname.replace(/index\.html$/,'')+'?join='+SY.hid+'-'+SY.code}
+function syncPaint(){const b=$('#syncBadge');if(!b)return;b.hidden=!SY.on;if(!SY.on)return;
+ b.className='sbadge'+(SY.online&&SY.ready?' on':'');b.innerHTML=`<i></i>${SY.online&&SY.ready?'משותף · '+SY.count:'מתחבר…'}`}
+function syncSection(){const h='<h3 class="dh" style="margin-top:4px">שיתוף עם בני המשפחה</h3>';
+ const er=SY.err?`<p class="err" style="margin-top:10px">${esc(SY.err)}</p>`:'';
+ if(!FB_CONFIG)return h+'<div class="card flat"><p class="note" style="margin:0">השיתוף בזמן אמת עוד לא הופעל.</p></div>';
+ if(!SY.on)return h+`<div class="card flat"><p class="note" style="margin:0 0 12px">חברו את Homezy בכמה טלפונים: כל הוצאה שמישהו מזין מופיעה מיד אצל כולם.</p>
+ <button class="btn wide" data-act="syCreate">${ic('users')}יצירת תקציב משותף</button>
+ <div class="f" style="margin-top:16px"><label class="fl">קיבלתם קוד הזמנה?<input id="syCode" dir="ltr" placeholder="ABCDEFGHJK-ABCDEFGH" autocomplete="off" autocapitalize="characters"></label><button class="btn ghost wide" data-act="syJoin">הצטרפות לתקציב משותף</button></div>${er}</div>`;
+ return h+`<div class="card flat"><div class="syst"><span class="sdot${SY.online?' on':''}"></span><b>${SY.online?'מחובר ומתעדכן בזמן אמת':'לא מקוון – השינויים יישלחו כשיחזור החיבור'}</b></div>
+ <p class="note" style="margin:6px 0 12px">${SY.count} ${SY.count===1?'מכשיר מחובר':'מכשירים מחוברים'} לתקציב הזה</p>
+ <button class="btn wide" data-act="syInvite">${ic('users')}הזמנת בן/בת משפחה</button>
+ <p class="note" style="margin:14px 0 4px">קוד ההזמנה (אפשר גם להקליד אותו בטלפון השני):</p><div class="scode" dir="ltr">${esc(SY.hid+'-'+SY.code)}</div>
+ <button class="btn danger wide" data-act="syLeave" style="margin-top:14px">ניתוק המכשיר הזה מהשיתוף</button>${er}</div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='syCreate'){b.disabled=true;b.textContent='יוצר…';syncCreate()}
+ else if(a==='syJoin'){b.disabled=true;b.textContent='מצטרף…';const v=($('#syCode')||{}).value;ask('הצטרפות לתקציב משותף','הנתונים שכרגע בטלפון הזה יוחלפו בנתונים של התקציב המשותף. אם יש כאן נתונים שחשוב לשמור – קודם שמרו גיבוי.',[{l:'הצטרפות',fn(){syncJoin(v)}}])}
+ else if(a==='syInvite'){const url=syncLink(),text='הצטרפו לתקציב המשפחתי שלנו ב-Homezy. פתחו את הקישור בטלפון, או הזינו את הקוד '+SY.hid+'-'+SY.code+' בהגדרות האפליקציה:';
+  if(navigator.share)navigator.share({title:'Homezy',text,url}).catch(()=>{});
+  else{try{navigator.clipboard.writeText(text+' '+url).then(()=>toast('ההזמנה הועתקה – שלחו אותה בוואטסאפ'),()=>toast('העתיקו את הקוד והשלחו אותו'))}catch(err){toast('העתיקו את הקוד והשלחו אותו')}}}
+ else if(a==='syLeave')ask('ניתוק מהשיתוף','הטלפון הזה יפסיק להתעדכן. הנתונים שכבר בו יישארו, והתקציב המשותף ימשיך לעבוד אצל האחרים.',[{l:'ניתוק',c:'danger',fn(){syncLeave()}}])});
+const joinParam=new URLSearchParams(location.search).get('join');
+
+if(fresh&&!joinParam)persist();
 render(true);
-if(fresh)setTimeout(()=>ask('ברוכים הבאים ל-Homezy','האפליקציה ריקה ומוכנה לנתונים שלכם. רוצים קודם להציץ איך היא נראית עם נתוני דוגמה של משפחה בדויה?',[{l:'להתחיל עם הנתונים שלי',fn(){closeSheet()}},{l:'להציץ בנתוני דוגמה',c:'ghost',fn(){S=sample();closeSheet();commit();toast('אלה נתוני דוגמה. כדי להתחיל באמת: הגדרות ← התחלה מאפס')}}]),400);
+syncResume();
+if(joinParam){try{history.replaceState(null,'',location.pathname)}catch(e){}if(FB_CONFIG)setTimeout(()=>ask('הזמנה לתקציב משותף','הוזמנתם להצטרף לתקציב משפחתי משותף. אחרי ההצטרפות, כל מה שמזינים כאן יופיע מיד אצל כל בני המשפחה – וגם להפך. הנתונים שכרגע בטלפון הזה יוחלפו בנתונים המשותפים.',[{l:'הצטרפות',fn(){syncJoin(joinParam)}}]),300)}
+if(fresh&&!joinParam)setTimeout(()=>ask('ברוכים הבאים ל-Homezy','האפליקציה ריקה ומוכנה לנתונים שלכם. רוצים קודם להציץ איך היא נראית עם נתוני דוגמה של משפחה בדויה?',[{l:'להתחיל עם הנתונים שלי',fn(){closeSheet()}},{l:'להציץ בנתוני דוגמה',c:'ghost',fn(){S=sample();closeSheet();commit();toast('אלה נתוני דוגמה. כדי להתחיל באמת: הגדרות ← התחלה מאפס')}}]),400);
 try{if('serviceWorker' in navigator&&TOP&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>

@@ -1,0 +1,21 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "households": {
+      "$hid": {
+        ".read": "auth != null && data.child('members/' + auth.uid).exists()",
+        ".write": "auth != null && data.child('members/' + auth.uid).exists()",
+        "joinCode": {
+          ".write": "auth != null && !data.exists()",
+          ".validate": "newData.isString() && newData.val().length == 8"
+        },
+        "members": {
+          "$uid": {
+            ".write": "auth != null && auth.uid === $uid && (!newData.exists() || newData.val() === newData.parent().parent().child('joinCode').val())"
+          }
+        }
+      }
+    }
+  }
+}
