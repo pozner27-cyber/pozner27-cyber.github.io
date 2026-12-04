@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.pozner27_cyber.homezy",
+        "sha256_cert_fingerprints": ["FB:50:C7:83:BB:FA:FA:72:6D:D1:E0:01:31:B4:66:53:30:E1:33:B0:F3:F4:4E:C7:B8:19:91:AA:1F:07:4B:FD"]
+      }
+    }]
