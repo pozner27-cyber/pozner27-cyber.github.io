@@ -251,6 +251,9 @@ details.card summary::-webkit-details-marker{display:none}
 .vg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.vg .w2{grid-column:1/3}
 .vg input,.vg select{min-height:42px}
 .vrec{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mut);min-height:32px}.vrec input{width:20px;height:20px;min-height:0;accent-color:var(--pri)}
+
+.start h2{font-size:19px}.sn{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;background:var(--priS);color:var(--pri);font-weight:700}.sn.ok{background:var(--inc);color:#fff}.sn svg{width:18px;height:18px}
+.vkb{display:block;margin:8px auto 0;color:var(--pri);font-size:14px;min-height:36px;text-decoration:underline}
 .guess{margin:0 0 10px;font-size:13px;color:#8a5a00;background:#fff1c7;padding:4px 10px;border-radius:999px;display:inline-block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 2px}
@@ -351,6 +354,7 @@ const CATS0=[
  {id:'allow',name:'קצבאות והחזרים',type:'income',color:'#0f766e',icon:'coins'},
  {id:'oinc',name:'הכנסה אחרת',type:'income',color:'#4d9a3a',icon:'tag'}];
 
+function emptyState(){return {v:1,members:[{id:'all',name:'כלל הבית',role:'home',label:'הוצאות משותפות',color:'#64748b'}],cats:CATS0.map(c=>({...c})),rec:[],tx:[],wish:[]}}
 function sample(){
  const m=n=>ymAdd(CUR,n),S0=m(-3);
  const members=[
@@ -398,7 +402,7 @@ function sample(){
 
 let S=null,store=true,fresh=false;
 try{const r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(e){store=false}
-if(!S||!Array.isArray(S.members)){S=sample();fresh=true}
+if(!S||!Array.isArray(S.members)){S=emptyState();fresh=true}
 const UI={tab:'home',ym:CUR,txMode:'var',cat:'',q:'',wishSort:'prio'};
 try{const t=localStorage.getItem(K+'.tab');if(t&&['home','tx','fam','wish'].includes(t))UI.tab=t}catch(e){}
 function persist(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){store=false}}
@@ -480,7 +484,12 @@ function donut(by,tot){const r=52,C=2*Math.PI*r;let off=0;
 function vHome(){
  const L=itemsOf(UI.ym),s=sums(L);
  const spent=s.inc?Math.round(s.exp/s.inc*100):(s.exp?100:0),rate=s.inc?Math.round(s.bal/s.inc*100):0;
- let h=`<section class="card hero" aria-label="סיכום ${ymName(UI.ym)}">${scene()}
+ let h='';
+ if(!S.tx.length&&!S.rec.length){const fam=S.members.length>1;h+=`<section class="card start"><h2>ברוכים הבאים ל-Homezy 👋</h2><p class="note" style="margin:0 0 12px">שלושה צעדים קצרים ואתם מוכנים:</p>
+ <button class="row" data-act="${fam?'tab':'newMember'}" data-id="fam"><span class="sn${fam?' ok':''}">${fam?ic('check'):'1'}</span><span class="rt"><b>הוסיפו את בני הבית</b><small>${fam?'נוספו '+(S.members.length-1)+' – אפשר להוסיף עוד':'הורים, ילדים וחיות מחמד'}</small></span></button>
+ <button class="row" data-act="add" data-id="rec"><span class="sn">2</span><span class="rt"><b>הכנסות והוצאות קבועות</b><small>משכורת, שכירות/משכנתא, גנים, ביטוחים, חוגים</small></span></button>
+ <button class="row" data-act="add"><span class="sn">3</span><span class="rt"><b>הוצאות שוטפות</b><small>סופר, דלק, מסעדות… אפשר גם בהקלטה קולית</small></span></button></section>`}
+ h+=`<section class="card hero" aria-label="סיכום ${ymName(UI.ym)}">${scene()}
   <div class="hl">${s.bal>=0?'יתרה נותרת / חיסכון החודש':'חריגה מהתקציב החודש'}</div>
   <div class="big">${money(s.bal,1)}</div>
   <div class="hs">${s.inc?(s.bal>=0?`נשארים ${rate}% מההכנסות`:`ההוצאות גבוהות מההכנסות ב-${moneyT(-s.bal)}`):'עוד לא הוזנו הכנסות לחודש הזה'}</div>
@@ -713,7 +722,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
   try{navigator.clipboard.writeText(data).then(()=>toast('הגיבוי הועתק – שמרו אותו בפתק או במייל'),fb)}catch(err){fb()}break}
  case 'importText':tryImport(($('#impText')||{}).value||'');break;
  case 'loadSample':ask('טעינת נתוני דוגמה','הנתונים הנוכחיים יוחלפו בנתוני הדוגמה. אפשר לבטל מיד אחרי.',[{l:'טעינה',fn(){snap();S=sample();closeSheet();commit();toast('נתוני הדוגמה נטענו',1)}}]);break;
- case 'wipe':ask('התחלה מאפס','כל התנועות, הפעולות הקבועות ורשימת הקניות יימחקו. בני הבית והקטגוריות יישארו, כדי שתוכלו להתחיל להזין את הנתונים שלכם.',[{l:'מחיקה והתחלה מאפס',c:'danger',fn(){snap();S.tx=[];S.rec=[];S.wish=[];closeSheet();commit();toast('הנתונים נמחקו',1)}}]);break;
+ case 'wipe':ask('התחלה מאפס','כל הנתונים יימחקו: הכנסות והוצאות, פעולות קבועות, בני הבית ורשימת הקניות. הקטגוריות יישארו. אפשר לבטל מיד אחרי.',[{l:'מחיקה והתחלה מאפס',c:'danger',fn(){snap();const c=S.cats;S=emptyState();S.cats=c;UI.ym=CUR;closeSheet();commit();go('home');toast('הכול נמחק – אפשר להתחיל',1)}}]);break;
  case 'undo':if(undoSnap){S=JSON.parse(undoSnap);undoSnap=null;commit();$('#toast').classList.remove('on')}break;
  case 'askBtn':{const fn=askFns[+b.dataset.i];if(fn)fn();break}
  }});
@@ -740,7 +749,10 @@ const txVal=()=>(($('#vTx')||{}).value||'').trim();
 function setTx(t){const el=$('#vTx');if(el)el.value=t.replace(/\s+/g,' ').trim()}
 function armSilence(){clearTimeout(silT);silT=setTimeout(()=>{if(dict&&dict.active())dict.stop().catch(()=>{})},2600)}
 function micErr(c){c=String(c||'');
- if(/not.?(granted|allowed)|service-not-allowed|permission/.test(c))return 'אין הרשאה למיקרופון. אפשר לאשר בהגדרות הדפדפן, או להכתיב בעזרת המיקרופון שבמקלדת.';
+ if(/not.?(granted|allowed)|service-not-allowed|permission/.test(c))return 'אין הרשאה למיקרופון. בטלפון: הגדרות ← אפליקציות ← Chrome ← הרשאות ← מיקרופון ← לאפשר. ואם נשאלתם בתוך האפליקציה – לבחור "לאפשר". אפשר גם להכתיב בעזרת המיקרופון שבמקלדת.';
+ if(c==='no-mic')return 'לא נמצא מיקרופון במכשיר.';
+ if(c==='audio-capture')return 'המיקרופון תפוס או לא זמין. סגרו אפליקציות אחרות שמשתמשות בו ונסו שוב.';
+ if(c==='language-not-supported')return 'זיהוי דיבור בעברית לא זמין במכשיר. אפשר להכתיב בעזרת המיקרופון שבמקלדת.';
  if(c==='no-speech')return 'לא נשמע דיבור. נסו שוב, קרוב יותר לטלפון.';
  if(c==='rate_limited')return 'יש עומס רגעי, נסו שוב בעוד רגע.';
  if(c==='network')return 'אין חיבור לשירות זיהוי הדיבור. אפשר להכתיב בעזרת המיקרופון שבמקלדת.';
@@ -750,11 +762,14 @@ function startListen(){V.err='';V.items=V.items||null;const el=$('#vTx');V.base=
  if(dict){const p=dictLang?dict.start({language:dictLang}):dict.start();V.listening=true;vPaint();
   p.catch(e=>{V.listening=false;const c=e&&e.code;if(c==='unavailable'){if(dictLang){dictLang=null;V.err='לחצו שוב על המיקרופון כדי לנסות שוב.'}else{dict=null;V.err='ההכתבה לא זמינה כאן. לחיצה נוספת תנסה את זיהוי הדיבור של הדפדפן.'}}else if(c&&c!=='stopped')V.err=micErr(c);vPaint()});return}
  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(SR){try{const r=new SR();rec=r;r.lang='he-IL';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;
-   r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;setTx(V.base+' '+t)};
-   r.onerror=e=>{if(e.error!=='aborted')V.err=micErr(e.error)};
-   r.onend=()=>{const was=V.listening;V.listening=false;rec=null;vPaint();if(was&&!V.err&&txVal())analyze()};
-   r.start();V.listening=true;vPaint()}catch(e){V.listening=false;V.err=micErr('x');vPaint()}return}
+ if(SR){V.listening=true;V.phase='prep';vPaint();
+  const go=()=>{try{const r=new SR();rec=r;r.lang='he-IL';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;let got=false;
+   r.onstart=()=>{V.phase='open';vPaint()};r.onaudiostart=()=>{V.phase='open';vPaint()};r.onspeechstart=()=>{V.phase='hear';vPaint()};
+   r.onresult=e=>{got=true;let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;setTx(V.base+' '+t)};
+   r.onerror=e=>{if(e.error!=='aborted')V.err=micErr(e.error)+' (קוד: '+e.error+')'};
+   r.onend=()=>{const was=V.listening;V.listening=false;V.phase='';rec=null;if(was&&!got&&!V.err)V.err='לא קלטתי דיבור. לחצו שוב על המיקרופון ודברו מיד, קרוב לטלפון.';vPaint();if(was&&!V.err&&txVal())analyze()};
+   r.start()}catch(e){V.listening=false;V.phase='';V.err=micErr('x')+' ('+((e&&e.name)||'')+')';vPaint()}};
+  if(!V.micOk&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia){navigator.mediaDevices.getUserMedia({audio:true}).then(st=>{st.getTracks().forEach(t=>t.stop());V.micOk=true;setTimeout(go,250)}).catch(e=>{V.listening=false;V.phase='';const n=(e&&e.name)||'';V.err=micErr(/NotAllowed|Security/.test(n)?'not-allowed':/NotFound/.test(n)?'no-mic':'x')+' ('+n+')';vPaint()})}else go();return}
  V.err='זיהוי דיבור לא נתמך בדפדפן הזה. לחצו על המיקרופון שבמקלדת של הטלפון והכתיבו לתיבה.';vPaint();if(el)el.focus()}
 function stopListen(){clearTimeout(silT);if(dict&&dict.active())dict.stop().catch(()=>{});if(rec)try{rec.stop()}catch(e){}}
 
@@ -762,6 +777,7 @@ const EXAMPLES=['320 שקל בשופרסל','דלק 350 ואוכל לבונו 22
 function openVoice(){V.items=null;V.err='';V.busy=false;
  openSheet('הוספה בקול',`<div class="vz"><button class="vmic" id="vMic" data-act="micToggle" aria-label="התחלת הקלטה"><span class="rip"></span><span class="rip b"></span>${ic('mic')}</button><div class="vst" id="vSt"></div><div class="wave" id="vWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
  <label class="fl">מה נאמר (אפשר גם להקליד או לתקן)<textarea id="vTx" rows="2" placeholder="למשל: 320 שקל בשופרסל ודלק 350"></textarea></label>
+ <button class="vkb" data-act="vKbd">ההקלטה לא עובדת? להכתיב דרך המקלדת</button>
  <div class="hsx" style="margin-top:10px">${EXAMPLES.map(t=>`<button class="fc" data-act="vEx" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div>
  <button class="btn wide" id="vGo" data-act="vAnalyze" style="margin-top:14px">${ic('spark')}הבנה ומיון אוטומטי</button>
  <p class="err" id="vErr" hidden style="margin-top:10px"></p><div id="vRes"></div>
@@ -769,7 +785,7 @@ function openVoice(){V.items=null;V.err='';V.busy=false;
  vPaint()}
 function vPaint(){const m=$('#vMic');if(!m)return;m.classList.toggle('on',V.listening);m.setAttribute('aria-label',V.listening?'עצירת ההקלטה':'התחלת הקלטה');
  $('#vWave').classList.toggle('on',V.listening);
- $('#vSt').textContent=V.busy?'רגע, מבין ומסדר…':V.listening?'מקשיב… דברו בחופשיות':'לחצו על המיקרופון ואמרו מה הוצאתם';
+ $('#vSt').textContent=V.busy?'רגע, מבין ומסדר…':V.listening?(V.phase==='prep'?'מבקש גישה למיקרופון…':V.phase==='hear'?'שומע אותך…':'מקשיב – דברו עכשיו'):'לחצו על המיקרופון ואמרו מה הוצאתם';
  const er=$('#vErr');er.textContent=V.err;er.hidden=!V.err;
  const g=$('#vGo');g.disabled=V.busy;g.innerHTML=V.busy?'<span class="spin"></span>חושב…':ic('spark')+'הבנה ומיון אוטומטי'}
 function vPaintRes(){const r=$('#vRes');if(!r)return;
@@ -895,6 +911,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  else if(a==='vDel'){V.items.splice(k,1);vPaintRes()}
  else if(a==='vType'){const it=V.items[k];if(it&&it.type!==b.dataset.t){it.type=b.dataset.t;it.cat=(S.cats.find(c=>c.type===it.type)||{}).id;it.guess=true;vPaintRes()}}
  else if(a==='vSave')vSave();
+ else if(a==='vKbd'){stopListen();V.err='';vPaint();const t=$('#vTx');if(t){t.focus();toast('לחצו על סמל המיקרופון 🎤 במקלדת ודברו')}}
  else if(a==='close')stopListen()});
 const vField=e=>{const el=e.target;if(!el.dataset||el.dataset.f==null||!V.items)return;const it=V.items[+el.dataset.k];if(!it)return;const f=el.dataset.f;
  it[f]=el.type==='checkbox'?el.checked:el.value;if(f==='cat'){it.guess=false;vPaintRes()}};
@@ -903,6 +920,7 @@ document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('.v
 
 if(fresh)persist();
 render(true);
+if(fresh)setTimeout(()=>ask('ברוכים הבאים ל-Homezy','האפליקציה ריקה ומוכנה לנתונים שלכם. רוצים קודם להציץ איך היא נראית עם נתוני דוגמה של משפחה בדויה?',[{l:'להתחיל עם הנתונים שלי',fn(){closeSheet()}},{l:'להציץ בנתוני דוגמה',c:'ghost',fn(){S=sample();closeSheet();commit();toast('אלה נתוני דוגמה. כדי להתחיל באמת: הגדרות ← התחלה מאפס')}}]),400);
 try{if('serviceWorker' in navigator&&TOP&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
 </script>
