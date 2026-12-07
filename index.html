@@ -60,14 +60,23 @@ textarea{padding:10px 12px;min-height:84px;resize:vertical}
 .hero{background:linear-gradient(180deg,var(--sky1),var(--sky2));color:var(--ink);border:0;padding:0 18px 18px;overflow:hidden;position:relative}
 .scene{display:block;width:calc(100% + 36px);height:118px;margin:0 -18px 6px}
 .hl{font-size:15px;font-weight:500;color:var(--mut)}
+html.night .hero{--sky1:#171c4b;--sky2:#3a3572;--hill1:#2f6b5c;--hill2:#24584b;color:#fff}
+html.night .hero .hl,html.night .hero .ml,html.night .hero .st3 small,html.night .hero .st3 .go{color:#cfcaf3}
+html.night .hero .big,html.night .hero .big .num{color:#fff}
+html.night .hero .st3>*{background:rgba(255,255,255,.1);color:#fff}
+html.night .hero .meter{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.08)}
+.tw{animation:tw 2.6s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}
+.moonf{animation:bob 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .big{font-size:clamp(36px,12vw,50px);font-weight:700;line-height:1.05;margin:2px 0 4px;color:var(--ink)}
 .hs{font-size:15px;font-weight:500}
 .meter{height:14px;border-radius:8px;background:light-dark(rgba(255,255,255,.75),rgba(0,0,0,.25));margin:14px 0 6px;overflow:hidden;border:2px solid light-dark(#fff,rgba(255,255,255,.15))}
 .meter i{display:block;height:100%;background:repeating-linear-gradient(-45deg,var(--sun) 0 8px,#ffb52e 8px 16px);border-radius:8px;transform-origin:right}.anim .meter i{animation:growX 1s cubic-bezier(.34,1.56,.64,1) both .2s}
 .ml{font-size:13px;color:var(--mut)}
 .st3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
-.st3>div{background:light-dark(rgba(255,255,255,.82),rgba(0,0,0,.22));border-radius:18px;padding:10px;border-top:4px solid var(--t)}
-.st3>div:nth-child(1){--t:var(--inc)}.st3>div:nth-child(2){--t:var(--pri)}.st3>div:nth-child(3){--t:var(--pink)}
+.st3>*{background:light-dark(rgba(255,255,255,.82),rgba(0,0,0,.22));border-radius:18px;padding:10px;border-top:4px solid var(--t);text-align:start;width:100%;transition:transform .15s}
+.st3>button:active{transform:scale(.95)}
+.st3 .go{display:block;font-style:normal;font-size:13px;color:var(--mut);margin-top:3px}
+.st3>:nth-child(1){--t:var(--inc)}.st3>:nth-child(2){--t:var(--pri)}.st3>:nth-child(3){--t:var(--pink)}
 .st3 small{display:block;font-size:13px;color:var(--mut);line-height:1.3;margin-bottom:2px}
 .st3 .num{font-weight:600;font-size:clamp(14px,4.3vw,17px)}
 .donut{position:relative;width:200px;height:200px;margin:2px auto 12px}
@@ -259,6 +268,7 @@ details.card summary::-webkit-details-marker{display:none}
 .sbadge i{width:8px;height:8px;border-radius:50%;background:#e8b10f}.sbadge.on{color:var(--inc)}.sbadge.on i{background:var(--inc)}
 .syst{display:flex;align-items:center;gap:8px}.sdot{width:10px;height:10px;border-radius:50%;background:#e8b10f;flex:none}.sdot.on{background:var(--inc)}
 .scode{font-family:ui-monospace,Menlo,monospace;font-size:18px;font-weight:700;letter-spacing:1px;text-align:center;background:var(--soft);border-radius:14px;padding:12px;user-select:all;word-break:break-all}
+.bdg{margin:14px 0 4px}.bdh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.bdh b{flex:1;font-weight:600}.bdg>.bar{display:block;margin-bottom:4px}
 .guess{margin:0 0 10px;font-size:13px;color:#8a5a00;background:#fff1c7;padding:4px 10px;border-radius:999px;display:inline-block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 2px}
@@ -270,6 +280,7 @@ details.card summary::-webkit-details-marker{display:none}
 @media (min-width:600px){.top h1{font-size:32px}}
 </style></head>
 <body>
+<script>window.hzNight=function(d){d=d||new Date();var m=d.getMonth(),h=d.getHours()+d.getMinutes()/60,rise=[6.6,6.4,6.0,6.4,5.8,5.6,5.7,6.0,6.3,6.6,6.2,6.4][m],set=[17.1,17.5,18.0,19.2,19.5,19.8,19.8,19.4,18.8,18.1,16.8,16.6][m];return h<rise||h>=set};document.documentElement.classList.toggle('night',hzNight());</script>
 <div id="splash" aria-hidden="true">
  <style>
  #splash{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg,#a9dcff 0%,#c9d2ff 55%,#e9e2ff 100%);overflow:hidden;transition:opacity .5s ease,transform .5s ease;font-family:Fredoka,"Varela Round",Rubik,Arial,sans-serif;cursor:pointer}
@@ -297,14 +308,26 @@ details.card summary::-webkit-details-marker{display:none}
  @keyframes spPop{from{transform:translateY(24px) scale(.3);opacity:0}}
  @keyframes spFade{from{opacity:0;transform:translateY(8px)}}
  @keyframes spBurst{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.3)}}
+ .sp-moon,.sp-stars,.sp-glow{display:none}
+ html.night #splash{background:linear-gradient(180deg,#121741 0%,#262a62 55%,#3b3474 100%)}
+ html.night .sp-sun{display:none}html.night .sp-moon{display:block;position:absolute;top:8%;left:11%;width:110px;height:110px;animation:spFloat 4s ease-in-out infinite}
+ html.night .sp-stars{display:block;position:absolute;inset:0 0 35% 0}
+ .sp-stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:spTw 2.6s ease-in-out infinite}
+ html.night .sp-cloud{opacity:.18}html.night .sp-hills .h1{fill:#2f6b5c}html.night .sp-hills .h2{fill:#24584b}
+ html.night .sp-glow{display:block;position:absolute;left:50%;top:55%;width:300px;height:300px;margin:-150px 0 0 -150px;border-radius:50%;background:radial-gradient(circle,rgba(255,214,102,.45),rgba(255,214,102,0) 65%);animation:spFade 1.2s ease both .9s}
+ html.night .sp-house .win{fill:#ffd35c}html.night .sp-title{color:#fff}html.night .sp-tag{color:#cfcaf3}html.night .sp-shadow{background:rgba(0,0,0,.3)}
+ @keyframes spTw{50%{opacity:.2;transform:scale(.6)}}
+ @keyframes spFloat{50%{transform:translateY(-6px) rotate(-4deg)}}
  @media (prefers-reduced-motion:reduce){#splash *{animation:none!important}}
  </style>
  <svg class="sp-sun" viewBox="0 0 110 110"><g class="r" stroke="#ffd24d" stroke-width="7" stroke-linecap="round"><path d="M55 6v12M55 92v12M6 55h12M92 55h12M20 20l9 9M81 81l9 9M20 90l9-9M81 29l9-9"/></g><circle cx="55" cy="55" r="27" fill="#ffd24d"/><circle cx="46" cy="52" r="3" fill="#7a4d00"/><circle cx="64" cy="52" r="3" fill="#7a4d00"/><path d="M45 62q10 8 20 0" stroke="#7a4d00" stroke-width="3.5" fill="none" stroke-linecap="round"/></svg>
+ <svg class="sp-moon" viewBox="0 0 110 110"><defs><mask id="spMoonCut"><rect width="110" height="110" fill="#fff"/><circle cx="72" cy="40" r="26" fill="#000"/></mask></defs><circle cx="55" cy="55" r="34" fill="#fff4c7" mask="url(#spMoonCut)"/><path d="M33 58q4 3 8 0" stroke="#8a7a3a" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 70q6 5 12 0" stroke="#8a7a3a" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="31" cy="65" r="3.5" fill="#ffb3c4" opacity=".7"/></svg>
+ <div class="sp-stars"></div>
  <svg class="sp-cloud" style="top:16%;width:120px;animation-duration:16s;animation-delay:-4s" viewBox="0 0 120 50"><ellipse cx="60" cy="34" rx="52" ry="16"/><circle cx="42" cy="24" r="18"/><circle cx="72" cy="20" r="22"/></svg>
  <svg class="sp-cloud" style="top:30%;width:80px;animation-duration:22s;animation-delay:-14s" viewBox="0 0 120 50"><ellipse cx="60" cy="34" rx="52" ry="16"/><circle cx="42" cy="24" r="18"/><circle cx="72" cy="20" r="22"/></svg>
- <svg class="sp-hills" viewBox="0 0 400 120" preserveAspectRatio="none"><ellipse cx="90" cy="140" rx="230" ry="95" fill="#9be5b8"/><ellipse cx="330" cy="150" rx="250" ry="100" fill="#6fd19a"/></svg>
+ <svg class="sp-hills" viewBox="0 0 400 120" preserveAspectRatio="none"><ellipse class="h1" cx="90" cy="140" rx="230" ry="95" fill="#9be5b8"/><ellipse class="h2" cx="330" cy="150" rx="250" ry="100" fill="#6fd19a"/></svg>
  <div class="sp-stage">
-  <div class="sp-shadow"></div>
+  <div class="sp-glow"></div><div class="sp-shadow"></div>
   <svg class="sp-house" viewBox="100 110 312 320"><rect x="316" y="150" width="38" height="84" rx="10" fill="#f07f94"/><rect x="142" y="232" width="228" height="182" rx="30" fill="#fff"/><path d="M118 254 256 132 394 254" fill="#ff8fab" stroke="#ff6f95" stroke-width="22" stroke-linejoin="round" stroke-linecap="round"/><path d="M140 250 256 148 372 250z" fill="#ff8fab"/><ellipse class="eye" cx="212" cy="312" rx="14" ry="18" fill="#2d2a4a"/><ellipse class="eye" cx="300" cy="312" rx="14" ry="18" fill="#2d2a4a"/><circle cx="217" cy="305" r="4.5" fill="#fff"/><circle cx="305" cy="305" r="4.5" fill="#fff"/><circle cx="182" cy="346" r="15" fill="#ff8fab" opacity=".6"/><circle cx="330" cy="346" r="15" fill="#ff8fab" opacity=".6"/><path d="M224 350q32 30 64 0" fill="none" stroke="#2d2a4a" stroke-width="13" stroke-linecap="round"/></svg>
   <div class="sp-coin c1">₪</div><div class="sp-coin c2">₪</div><div class="sp-coin c3">₪</div>
  </div>
@@ -312,6 +335,7 @@ details.card summary::-webkit-details-marker{display:none}
  <div class="sp-tag">התקציב של הבית, ביחד</div>
  <script>
  (function(){var s=document.getElementById('splash');if(!s)return;var done=false;
+  var sk=s.querySelector('.sp-stars');if(sk&&document.documentElement.classList.contains('night')){for(var j=0;j<34;j++){var t=document.createElement('i');var z=Math.random()<.2?4:2+Math.random()*1.5;t.style.cssText='left:'+(Math.random()*100)+'%;top:'+(Math.random()*100)+'%;width:'+z+'px;height:'+z+'px;animation-delay:'+(-Math.random()*2.6).toFixed(2)+'s';sk.appendChild(t)}}
   var st=s.querySelector('.sp-stage'),cs=['#5b6cff','#ffc94d','#ff8fab','#5fd3a5','#7cc8ff'];
   setTimeout(function(){for(var i=0;i<14;i++){var d=document.createElement('i');d.className='sp-spark';var a=Math.random()*6.28,v=70+Math.random()*70;d.style.cssText='left:'+(105+Math.random()*20)+'px;top:'+(20+Math.random()*20)+'px;background:'+cs[i%5]+';--x:'+Math.round(Math.cos(a)*v)+'px;--y:'+Math.round(Math.sin(a)*v-30)+'px;animation-delay:'+(Math.random()*.1).toFixed(2)+'s';st.appendChild(d)}},1750);
   function hide(){if(done)return;done=true;s.classList.add('out');setTimeout(function(){s.remove()},520)}
@@ -485,16 +509,22 @@ const empty=t=>`<div class="empty">${PIG}${esc(t)}</div>`;
 const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function scene(){const rays=[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return `<line x1="${(292+Math.cos(r)*22).toFixed(1)}" y1="${(34+Math.sin(r)*22).toFixed(1)}" x2="${(292+Math.cos(r)*29).toFixed(1)}" y2="${(34+Math.sin(r)*29).toFixed(1)}"/>`}).join('');
  const cloud=(y,dur,del,sc)=>`<g class="cloud" style="animation-duration:${dur}s;animation-delay:${del}s"><g transform="translate(0 ${y}) scale(${sc})" fill="#fff" opacity=".95"><ellipse cx="30" cy="12" rx="24" ry="10"/><circle cx="20" cy="6" r="10"/><circle cx="36" cy="3" r="13"/></g></g>`;
+ const night=window.hzNight&&hzNight();
+ const sky=night?`<defs><mask id="hzMoonCut"><rect width="360" height="118" fill="#fff"/><circle cx="302" cy="27" r="14" fill="#000"/></mask><radialGradient id="hzWin"><stop offset="0" stop-color="#ffd35c" stop-opacity=".8"/><stop offset="1" stop-color="#ffd35c" stop-opacity="0"/></radialGradient></defs>
+ ${[[30,14],[62,30],[96,10],[128,24],[160,8],[214,20],[246,9],[270,52],[338,14],[22,44],[84,52],[230,40],[350,40]].map(([x,y],i)=>`<circle class="tw" cx="${x}" cy="${y}" r="${i%4?1.1:1.7}" fill="#fff" style="animation-delay:${(-i*.37).toFixed(2)}s"/>`).join('')}
+ <g class="moonf"><circle cx="292" cy="34" r="17" fill="#fff4c7" mask="url(#hzMoonCut)"/><path d="M280 35q2.5 2 5 0" stroke="#8a7a3a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M282 42q4 3 8 0" stroke="#8a7a3a" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>
+ <g opacity=".25">${cloud(14,34,-8,1)}${cloud(40,46,-30,.7)}</g>`
+ :`<g class="sunr" stroke="#ffc94d" stroke-width="4" stroke-linecap="round">${rays}</g><circle cx="292" cy="34" r="17" fill="#ffc94d"/><circle class="eye" cx="286" cy="32" r="2" fill="#7a4d00"/><circle class="eye" cx="298" cy="32" r="2" fill="#7a4d00"/><path d="M286 39q6 5 12 0" stroke="#7a4d00" stroke-width="2" fill="none" stroke-linecap="round"/>
+ ${cloud(14,34,-8,1)}${cloud(40,46,-30,.7)}${cloud(6,52,-44,.55)}`;
  return `<svg class="scene" viewBox="0 0 360 118" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
- <g class="sunr" stroke="#ffc94d" stroke-width="4" stroke-linecap="round">${rays}</g><circle cx="292" cy="34" r="17" fill="#ffc94d"/><circle class="eye" cx="286" cy="32" r="2" fill="#7a4d00"/><circle class="eye" cx="298" cy="32" r="2" fill="#7a4d00"/><path d="M286 39q6 5 12 0" stroke="#7a4d00" stroke-width="2" fill="none" stroke-linecap="round"/>
- ${cloud(14,34,-8,1)}${cloud(40,46,-30,.7)}${cloud(6,52,-44,.55)}
+ ${sky}
  <ellipse cx="70" cy="134" rx="170" ry="46" style="fill:var(--hill1)"/><ellipse cx="310" cy="140" rx="190" ry="52" style="fill:var(--hill2)"/>
  <rect x="108" y="86" width="6" height="20" rx="2" fill="#a86b3c"/><circle cx="111" cy="80" r="15" fill="#45c483"/><circle cx="105" cy="76" r="4" fill="#6fdc9f"/>
  <circle class="smk" cx="197" cy="50" r="5" fill="#fff"/><circle class="smk b" cx="197" cy="50" r="5" fill="#fff"/>
  <rect x="191" y="52" width="11" height="20" rx="2" fill="#ef7f8f"/>
  <rect x="146" y="72" width="66" height="40" rx="5" fill="#fff"/><path d="M138 77 179 45l41 32z" fill="#ff8fab" stroke="#ff6f95" stroke-width="3" stroke-linejoin="round"/>
  <rect x="172" y="88" width="15" height="24" rx="7.5" fill="#5b6cff"/><circle cx="183" cy="101" r="1.6" fill="#ffc94d"/>
- <rect x="152" y="82" width="13" height="13" rx="3" fill="#ffe58a" stroke="#ffc94d" stroke-width="2"/><rect x="194" y="82" width="13" height="13" rx="3" fill="#ffe58a" stroke="#ffc94d" stroke-width="2"/>
+ ${night?'<circle cx="158" cy="88" r="20" fill="url(#hzWin)"/><circle cx="200" cy="88" r="20" fill="url(#hzWin)"/>':''}<rect x="152" y="82" width="13" height="13" rx="3" fill="${night?'#ffd35c':'#ffe58a'}" stroke="#ffc94d" stroke-width="2"/><rect x="194" y="82" width="13" height="13" rx="3" fill="${night?'#ffd35c':'#ffe58a'}" stroke="#ffc94d" stroke-width="2"/>
  <g class="cn"><circle cx="240" cy="94" r="10" fill="#ffc94d" stroke="#f0a800" stroke-width="2.5"/><text x="240" y="98.5" text-anchor="middle" font-size="12" font-weight="700" fill="#b37800" font-family="Fredoka,sans-serif">₪</text></g>
  <g class="cn" style="animation-delay:-.7s"><circle cx="262" cy="100" r="7" fill="#ffc94d" stroke="#f0a800" stroke-width="2"/></g>
  </svg>`}
@@ -550,7 +580,7 @@ function vHome(){
   <div class="hs">${s.inc?(s.bal>=0?`נשארים ${rate}% מההכנסות`:`ההוצאות גבוהות מההכנסות ב-${moneyT(-s.bal)}`):'עוד לא הוזנו הכנסות לחודש הזה'}</div>
   <div class="meter"><i style="width:${Math.min(100,spent)}%"></i></div>
   <div class="ml">ההוצאות הן ${spent}% מההכנסות</div>
-  <div class="st3"><div><small>הכנסות</small>${money(s.inc)}</div><div><small>הוצאות קבועות</small>${money(s.fx)}</div><div><small>הוצאות משתנות</small>${money(s.vr)}</div></div></section>`;
+  <div class="st3"><button data-act="bd" data-id="inc"><small>הכנסות</small>${money(s.inc)}<i class="go">לפירוט ‹</i></button><button data-act="bd" data-id="fx"><small>הוצאות קבועות</small>${money(s.fx)}<i class="go">לפירוט ‹</i></button><button data-act="bd" data-id="vr"><small>הוצאות משתנות</small>${money(s.vr)}<i class="go">לפירוט ‹</i></button></div></section>`;
  const g={};for(const i of L)if(i.type==='expense')g[i.cat]=(g[i.cat]||0)+i.amount;
  const by=Object.entries(g).map(([cat,sum])=>({cat,sum})).sort((a,b)=>b.sum-a.sum);
  h+=`<section class="card"><h2>לאן הלך הכסף<span class="mut">לחיצה על קטגוריה לפירוט</span></h2>`;
@@ -718,6 +748,20 @@ function openBuy(w){
   snap();const id=uid(),date=fd.get('date')||TODAY;
   S.tx.push({id,type:'expense',name:w.name,amount,cat:fd.get('cat')||w.cat,member:fd.get('member')||'all',date,note:'מרשימת הקניות',wishId:w.id});
   Object.assign(w,{done:true,bought:date,paid:amount,txId:id});closeSheet();commit();confetti();toast(`נרשם כהוצאה ב${ymName(date.slice(0,7))}`,1)})})}
+function openBreakdown(k){const L=itemsOf(UI.ym);
+ const f=k==='inc'?L.filter(i=>i.type==='income'):k==='fx'?L.filter(i=>i.type==='expense'&&i.fixed):L.filter(i=>i.type==='expense'&&!i.fixed);
+ const name={inc:'הכנסות',fx:'הוצאות קבועות',vr:'הוצאות משתנות'}[k]||'';const tot=f.reduce((a,i)=>a+i.amount,0);
+ const all=sums(L);const share=k==='inc'?'':all.exp?` · ${Math.round(tot/all.exp*100)}% מכלל ההוצאות`:'';
+ const g={};f.forEach(i=>(g[i.cat]=g[i.cat]||[]).push(i));
+ const groups=Object.entries(g).map(([c,a])=>({c,a:a.slice().sort((x,y)=>y.amount-x.amount),s:a.reduce((x,i)=>x+i.amount,0)})).sort((x,y)=>y.s-x.s);
+ const bm={};f.forEach(i=>bm[i.member]=(bm[i.member]||0)+i.amount);const mem=Object.entries(bm).sort((a,b)=>b[1]-a[1]);
+ let h=`<div class="mtot"><small>סך ה${name} ב${ymName(UI.ym)}</small>${money(tot)}<small>${f.length} ${f.length===1?'פריט':'פריטים'}${share}</small></div>`;
+ if(!f.length)h+=empty(k==='inc'?'עוד לא הוזנו הכנסות לחודש הזה':k==='fx'?'אין הוצאות קבועות בחודש הזה':'אין הוצאות משתנות בחודש הזה');
+ if(mem.length>1)h+=`<div class="hsx" style="margin:4px 0 6px">${mem.map(([id,v])=>{const m=memOf(id);return `<span class="mchip">${avatar(m,30)}<span><b>${esc(m.name)}</b>${money(v)}</span></span>`}).join('')}</div>`;
+ h+=groups.map(gr=>{const c=catOf(gr.c),p=tot?Math.round(gr.s/tot*100):0;
+  return `<div class="bdg"><div class="bdh"><span class="ico sm" style="--c:${esc(c.color)}">${ic(c.icon)}</span><b>${esc(c.name)}</b><span class="mut">${p}%</span>${money(gr.s)}</div><span class="bar"><i style="width:${Math.max(p,1)}%;background:${esc(c.color)}"></i></span>${gr.a.map(i=>row(i,true)).join('')}</div>`}).join('');
+ h+=`<div class="stackb" style="margin-top:14px"><button class="btn ghost wide" data-act="add"${k==='vr'?'':' data-id="rec"'}>${ic('plus')}${k==='inc'?'הוספת הכנסה':k==='fx'?'הוספת הוצאה קבועה':'הוספת הוצאה'}</button></div>`;
+ openSheet(name,h)}
 function openSettings(){
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
  const inst=STANDALONE?`<p class="note" style="margin:0">Homezy מותקנת במכשיר הזה. אפשר לפתוח אותה מהאייקון במסך הבית.</p>`:bip?`<p class="note" style="margin:0 0 12px">התקינו את Homezy כאפליקציה עם אייקון משלה, שנפתחת במסך מלא ועובדת גם בלי אינטרנט.</p><button class="btn wide" data-act="install">${ic('down')}התקנת Homezy</button>`:`<p class="note" style="margin:0">${ios?'באייפון: פתחו את הדף ב-Safari, לחצו על כפתור השיתוף ובחרו "הוספה למסך הבית".':'באנדרואיד: פתחו את הדף ב-Chrome, לחצו על התפריט ⋮ ובחרו "התקנת אפליקציה" או "הוספה למסך הבית".'}</p>`;
@@ -740,6 +784,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'tab':go(id);break;
  case 'add':openTx(newDraft(id==='rec'));break;
  case 'settings':openSettings();break;
+ case 'bd':openBreakdown(id);break;
  case 'close':closeSheet();break;
  case 'mPrev':UI.ym=ymAdd(UI.ym,-1);render(true);break;
  case 'mNext':UI.ym=ymAdd(UI.ym,1);render(true);break;
