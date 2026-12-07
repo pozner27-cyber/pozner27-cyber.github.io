@@ -268,6 +268,10 @@ details.card summary::-webkit-details-marker{display:none}
 .sbadge i{width:8px;height:8px;border-radius:50%;background:#e8b10f}.sbadge.on{color:var(--inc)}.sbadge.on i{background:var(--inc)}
 .syst{display:flex;align-items:center;gap:8px}.sdot{width:10px;height:10px;border-radius:50%;background:#e8b10f;flex:none}.sdot.on{background:var(--inc)}
 .scode{font-family:ui-monospace,Menlo,monospace;font-size:18px;font-weight:700;letter-spacing:1px;text-align:center;background:var(--soft);border-radius:14px;padding:12px;user-select:all;word-break:break-all}
+ #hTitle[data-act]{cursor:pointer;-webkit-tap-highlight-color:transparent}
+ #hTitle.noname::after{content:"✎ הוספת שם משפחה";display:block;width:max-content;font-size:13px;font-weight:600;color:var(--pri);background:light-dark(rgba(99,102,241,.1),rgba(255,255,255,.1));border-radius:99px;padding:3px 10px;margin-top:4px;letter-spacing:0}
+ #hTitle{overflow-wrap:anywhere}
+ .famin{display:flex;align-items:center;gap:8px}.famin span{font-weight:600;white-space:nowrap}.famin input{flex:1;min-width:0}
 .bdg{margin:14px 0 4px}.bdh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.bdh b{flex:1;font-weight:600}.bdg>.bar{display:block;margin-bottom:4px}
 .guess{margin:0 0 10px;font-size:13px;color:#8a5a00;background:#fff1c7;padding:4px 10px;border-radius:999px;display:inline-block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -552,7 +556,10 @@ function swatches(sel){return `<div class="chips">${PALETTE.map(c=>`<label class
 /* ---------- views ---------- */
 const TITLES={home:['תקציב משק הבית · תמונת מצב חודשית','Homezy'],tx:['הוצאות והכנסות','תנועות'],fam:['כמה יצא על כל אחד','בני הבית'],wish:['מה צריך לקנות, לפי סדר עדיפות','רשימת קניות']};
 function render(anim){
- const[sub,t]=TITLES[UI.tab];$('#hSub').textContent=sub;$('#hTitle').textContent=t;
+ let[sub,t]=TITLES[UI.tab];const fam=famName(),ht=$('#hTitle');
+ if(UI.tab==='home'){if(fam){t='משפחת '+fam;sub='Homezy · תמונת מצב חודשית'}ht.dataset.act='famName';ht.setAttribute('role','button');ht.setAttribute('aria-label','עריכת שם המשפחה');ht.classList.toggle('noname',!fam)}
+ else{delete ht.dataset.act;ht.removeAttribute('role');ht.removeAttribute('aria-label');ht.classList.remove('noname')}
+ $('#hSub').textContent=sub;ht.textContent=t;
  const mb=$('#monthBar');mb.hidden=UI.tab==='wish';if(!mb.hidden)mb.innerHTML=monthBar();
  const v=$('#view');v.classList.toggle('anim',!!anim);v.innerHTML=({home:vHome,tx:vTx,fam:vFam,wish:vWish})[UI.tab]();if(anim)countUp();
  document.querySelectorAll('.nav [data-act=tab]').forEach(b=>b.dataset.id===UI.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
@@ -762,10 +769,17 @@ function openBreakdown(k){const L=itemsOf(UI.ym);
   return `<div class="bdg"><div class="bdh"><span class="ico sm" style="--c:${esc(c.color)}">${ic(c.icon)}</span><b>${esc(c.name)}</b><span class="mut">${p}%</span>${money(gr.s)}</div><span class="bar"><i style="width:${Math.max(p,1)}%;background:${esc(c.color)}"></i></span>${gr.a.map(i=>row(i,true)).join('')}</div>`}).join('');
  h+=`<div class="stackb" style="margin-top:14px"><button class="btn ghost wide" data-act="add"${k==='vr'?'':' data-id="rec"'}>${ic('plus')}${k==='inc'?'הוספת הכנסה':k==='fx'?'הוספת הוצאה קבועה':'הוספת הוצאה'}</button></div>`;
  openSheet(name,h)}
+function famName(){const h=S&&S.members.find(m=>m.id==='all');return h&&h.family?h.family:''}
+function openFamName(){openSheet('שם המשפחה',`<p class="note" style="margin:0 0 12px">השם יופיע למעלה במסך הבית, למשל "משפחת כהן". אם הבית משותף – הוא יתעדכן גם אצל כולם.</p>
+ <form id="famF"><label class="fl">שם המשפחה<div class="famin"><span>משפחת</span><input name="fam" value="${esc(famName())}" placeholder="כהן" maxlength="30" autocomplete="family-name"></div></label>
+ <div class="stackb" style="margin-top:14px"><button class="btn wide">שמירה</button>${famName()?'<button type="button" class="btn ghost wide" id="famDel">הסרת השם</button>':''}</div></form>`,b=>{
+ const f=b.querySelector('#famF'),inp=f.fam;setTimeout(()=>inp.focus(),250);
+ const save=v=>{const h=S.members.find(m=>m.id==='all');if(!h)return;v=(v||'').trim().replace(/^משפחת\s+/,'').trim();if(v)h.family=v;else delete h.family;closeSheet();commit();toast(v?'שם המשפחה נשמר':'השם הוסר')};
+ f.onsubmit=e=>{e.preventDefault();save(inp.value)};const d=b.querySelector('#famDel');if(d)d.onclick=()=>save('')})}
 function openSettings(){
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
  const inst=STANDALONE?`<p class="note" style="margin:0">Homezy מותקנת במכשיר הזה. אפשר לפתוח אותה מהאייקון במסך הבית.</p>`:bip?`<p class="note" style="margin:0 0 12px">התקינו את Homezy כאפליקציה עם אייקון משלה, שנפתחת במסך מלא ועובדת גם בלי אינטרנט.</p><button class="btn wide" data-act="install">${ic('down')}התקנת Homezy</button>`:`<p class="note" style="margin:0">${ios?'באייפון: פתחו את הדף ב-Safari, לחצו על כפתור השיתוף ובחרו "הוספה למסך הבית".':'באנדרואיד: פתחו את הדף ב-Chrome, לחצו על התפריט ⋮ ובחרו "התקנת אפליקציה" או "הוספה למסך הבית".'}</p>`;
- const html=syncSection()+`<h3 class="dh">התקנה בטלפון</h3><div class="card flat">${inst}</div><h3 class="dh">גיבוי ושחזור</h3><div class="card flat"><p class="note" style="margin:0 0 12px">הנתונים נשמרים אוטומטית בדפדפן הזה. כדאי לשמור גיבוי מדי פעם – כך אפשר גם להעביר את הנתונים לטלפון או למחשב אחר.</p>
+ const html=`<h3 class="dh">שם המשפחה</h3><div class="card flat list"><button class="row" data-act="famName"><span class="rt"><b>${famName()?'משפחת '+esc(famName()):'עוד לא הוגדר'}</b><small>מופיע למעלה במסך הבית</small></span>${ic('chevL')}</button></div>`+syncSection()+`<h3 class="dh">התקנה בטלפון</h3><div class="card flat">${inst}</div><h3 class="dh">גיבוי ושחזור</h3><div class="card flat"><p class="note" style="margin:0 0 12px">הנתונים נשמרים אוטומטית בדפדפן הזה. כדאי לשמור גיבוי מדי פעם – כך אפשר גם להעביר את הנתונים לטלפון או למחשב אחר.</p>
  <div class="row2">${dl||TOP?`<button class="btn" data-act="dlBackup">${ic('down')}הורדת גיבוי</button>`:''}<button class="btn ghost" data-act="copyBackup">${ic('copy')}העתקת גיבוי</button></div>
  <div class="f" style="margin-top:16px"><label class="fl">שחזור מקובץ גיבוי<input type="file" id="impFile" accept=".json,application/json,text/plain"></label>
  <label class="fl">או הדבקת טקסט גיבוי<textarea id="impText" dir="ltr"></textarea></label><button class="btn ghost wide" data-act="importText">שחזור מהטקסט</button><p class="err" id="impErr" hidden></p></div></div>
@@ -785,6 +799,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'add':openTx(newDraft(id==='rec'));break;
  case 'settings':openSettings();break;
  case 'bd':openBreakdown(id);break;
+ case 'famName':openFamName();break;
  case 'close':closeSheet();break;
  case 'mPrev':UI.ym=ymAdd(UI.ym,-1);render(true);break;
  case 'mNext':UI.ym=ymAdd(UI.ym,1);render(true);break;
