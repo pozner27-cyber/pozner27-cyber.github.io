@@ -282,6 +282,32 @@ details.card summary::-webkit-details-marker{display:none}
 #toast.on{opacity:1;transform:translate(-50%,0) scale(1);pointer-events:auto;transition:opacity .2s,transform .4s cubic-bezier(.34,1.56,.64,1)}
 #toast button{color:var(--bg);font-weight:700;text-decoration:underline;min-height:32px;flex:none}
 @media (min-width:600px){.top h1{font-size:32px}}
+@media (min-width:1000px){
+ body{padding-right:240px}
+ .app{max-width:1180px;padding:0 32px 48px}
+ .top{padding-top:24px}.top h1{font-size:36px}
+ .mbar{max-width:640px}
+ .nav{inset:0 0 0 auto;width:240px;border-top:0;border-left:2px solid var(--line);border-radius:0 0 0 0;padding:24px 16px}
+ .nav .in{max-width:none;display:flex;flex-direction:column;align-items:stretch;gap:6px}
+ .nav .in::before{content:"Homezy";font-size:28px;font-weight:700;color:var(--ink);padding:4px 14px 18px;order:-2}
+ .nav button{flex-direction:row;justify-content:flex-start;gap:12px;font-size:17px;min-height:50px;padding:0 14px;border-radius:16px}
+ .nav button:hover{background:light-dark(rgba(91,108,255,.07),rgba(255,255,255,.06))}
+ .nav button[aria-current=page]{background:light-dark(rgba(91,108,255,.12),rgba(255,255,255,.1))}
+ .nav button[aria-current=page] i::after{display:none}
+ .nav button[data-act=add]{order:-1;background:linear-gradient(160deg,#7d8bff,var(--pri));color:#fff;font-weight:600;margin-bottom:12px;box-shadow:0 4px 0 var(--priD)}
+ .nav button[data-act=add] .f{width:auto;height:auto;margin:0;background:none;box-shadow:none;border-radius:0}
+ .nav button[data-act=add] .f svg{width:22px;height:22px}
+ .micfab{left:32px;bottom:32px;width:66px;height:66px}
+ #toast{bottom:32px}
+ #view[data-tab=home]{columns:2;column-gap:22px}
+ #view[data-tab=home]>*{break-inside:avoid;display:inline-block;width:100%}
+ #view[data-tab=tx],#view[data-tab=wish]{max-width:880px}
+ .fam{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+ #sheet{inset:0;margin:auto;width:600px;max-width:calc(100vw - 48px);height:fit-content;max-height:88vh;border-radius:30px;padding:10px 24px 24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.4)}
+ #sheet .grab{display:none}
+ .scene{height:auto;aspect-ratio:360/118}
+ #scrim{backdrop-filter:blur(3px)}
+}
 </style></head>
 <body>
 <script>window.hzNight=function(d){d=d||new Date();var m=d.getMonth(),h=d.getHours()+d.getMinutes()/60,rise=[6.6,6.4,6.0,6.4,5.8,5.6,5.7,6.0,6.3,6.6,6.2,6.4][m],set=[17.1,17.5,18.0,19.2,19.5,19.8,19.8,19.4,18.8,18.1,16.8,16.6][m];return h<rise||h>=set};document.documentElement.classList.toggle('night',hzNight());</script>
@@ -561,7 +587,7 @@ function render(anim){
  else{delete ht.dataset.act;ht.removeAttribute('role');ht.removeAttribute('aria-label');ht.classList.remove('noname')}
  $('#hSub').textContent=sub;ht.textContent=t;
  const mb=$('#monthBar');mb.hidden=UI.tab==='wish';if(!mb.hidden)mb.innerHTML=monthBar();
- const v=$('#view');v.classList.toggle('anim',!!anim);v.innerHTML=({home:vHome,tx:vTx,fam:vFam,wish:vWish})[UI.tab]();if(anim)countUp();
+ const v=$('#view');v.dataset.tab=UI.tab;v.classList.toggle('anim',!!anim);v.innerHTML=({home:vHome,tx:vTx,fam:vFam,wish:vWish})[UI.tab]();if(anim)countUp();
  document.querySelectorAll('.nav [data-act=tab]').forEach(b=>b.dataset.id===UI.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  $('#warn').hidden=store;
 }
