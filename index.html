@@ -272,6 +272,8 @@ details.card summary::-webkit-details-marker{display:none}
  #hTitle.noname::after{content:"✎ הוספת שם משפחה";display:block;width:max-content;font-size:13px;font-weight:600;color:var(--pri);background:light-dark(rgba(99,102,241,.1),rgba(255,255,255,.1));border-radius:99px;padding:3px 10px;margin-top:4px;letter-spacing:0}
  #hTitle{overflow-wrap:anywhere}
  .famin{display:flex;align-items:center;gap:8px}.famin span{font-weight:600;white-space:nowrap}.famin input{flex:1;min-width:0}
+.hintm{font-style:normal;font-size:12.5px;font-weight:500;color:var(--pri);margin-inline-start:6px}
+.splitn{margin:-4px 0 0;color:var(--pri);font-weight:500}
 .bdg{margin:14px 0 4px}.bdh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.bdh b{flex:1;font-weight:600}.bdg>.bar{display:block;margin-bottom:4px}
 .guess{margin:0 0 10px;font-size:13px;color:#8a5a00;background:#fff1c7;padding:4px 10px;border-radius:999px;display:inline-block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -526,13 +528,19 @@ const catOf=id=>S.cats.find(c=>c.id===id)||{id:'',name:'ללא קטגוריה',c
 const memOf=id=>S.members.find(m=>m.id===id)||S.members[0]||{id:'all',name:'כלל הבית',role:'home',color:'#64748b'};
 const active=(r,ym)=>r.start<=ym&&(!r.stop||ym<r.stop);
 function itemsOf(ym){if(cache.has(ym))return cache.get(ym);
- const f=S.rec.filter(r=>active(r,ym)).map(r=>({id:r.id,type:r.type,name:r.name,amount:+r.amount,cat:r.cat,member:r.member,date:ym+'-'+pad(Math.min(r.day||1,28)),fixed:true}));
+ const f=S.rec.filter(r=>active(r,ym)).map(r=>({id:r.id,type:r.type,name:r.name,amount:+r.amount,cat:r.cat,member:r.member,cats:r.cats,mems:r.mems,date:ym+'-'+pad(Math.min(r.day||1,28)),fixed:true}));
  const L=f.concat(S.tx.filter(t=>t.date&&t.date.slice(0,7)===ym).map(t=>({...t,amount:+t.amount})));cache.set(ym,L);return L}
 function sums(L){let inc=0,fx=0,vr=0;for(const i of L){if(i.type==='income')inc+=i.amount;else if(i.fixed)fx+=i.amount;else vr+=i.amount}return{inc,fx,vr,exp:fx+vr,bal:inc-fx-vr}}
 function firstYM(){let f=UI.ym;for(const r of S.rec)if(r.start<f)f=r.start;for(const t of S.tx){const y=(t.date||'').slice(0,7);if(y&&y<f)f=y}return f}
 function range(a,b){const o=[];let x=a;while(x<=b&&o.length<120){o.push(x);x=ymAdd(x,1)}return o}
-function memTotal(id,months){let s=0;for(const ym of months)for(const i of itemsOf(ym))if(i.type==='expense'&&i.member===id)s+=i.amount;return s}
-const countUse=id=>S.tx.filter(x=>x.cat===id).length+S.rec.filter(x=>x.cat===id).length+S.wish.filter(x=>x.cat===id).length;
+const catsOf=i=>i.cats&&i.cats.length>1?i.cats:[i.cat];
+const memsOf=i=>i.mems&&i.mems.length>1?i.mems:[i.member];
+const catShare=(i,c)=>{const a=catsOf(i);return a.includes(c)?i.amount/a.length:0};
+const memShare=(i,m)=>{const a=memsOf(i);return a.includes(m)?i.amount/a.length:0};
+const catNames=i=>catsOf(i).map(c=>catOf(c).name).join(' + ');
+const memNames=i=>memsOf(i).map(m=>memOf(m).name).join(' + ');
+function memTotal(id,months){let s=0;for(const ym of months)for(const i of itemsOf(ym))if(i.type==='expense')s+=memShare(i,id);return s}
+const countUse=id=>[...S.tx,...S.rec,...S.wish].filter(x=>catsOf(x).includes(id)).length;
 const defDate=()=>UI.ym===CUR?TODAY:UI.ym+'-01';
 const PIG=`<svg viewBox="0 0 96 72" aria-hidden="true"><ellipse cx="48" cy="69" rx="30" ry="3" fill="var(--line)"/><g class="cn"><circle cx="46" cy="10" r="7" fill="#ffc94d" stroke="#f0a800" stroke-width="2"/></g><ellipse cx="46" cy="44" rx="28" ry="20" fill="#ff8fab"/><path d="M30 30l-4-10 10 6z" fill="#ff6f95"/><rect x="40" y="25" width="14" height="3" rx="1.5" fill="#d9577a"/><rect x="28" y="57" width="7" height="11" rx="3" fill="#ff6f95"/><rect x="54" y="57" width="7" height="11" rx="3" fill="#ff6f95"/><ellipse cx="73" cy="45" rx="7" ry="6" fill="#ff6f95"/><circle cx="71" cy="44" r="1.3" fill="#a3364f"/><circle cx="75" cy="44" r="1.3" fill="#a3364f"/><circle class="eye" cx="61" cy="37" r="2.3" fill="#2d2a4a"/><circle cx="62" cy="47" r="3" fill="#ff6f95" opacity=".7"/><path d="M18 42q-7-2-4-8" stroke="#ff6f95" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
 const empty=t=>`<div class="empty">${PIG}${esc(t)}</div>`;
@@ -572,11 +580,11 @@ function avatar(m,s=44){const c=esc(m.color);let f;
   +`<circle cx="24" cy="28" r="${r}" fill="#ffd9b8"/><path d="M${24-r-.5} 27a${r+.5} ${r+.5} 0 0 1 ${2*r+1} 0q-5-5.5-11-3.5t-${r-5.5} 3.5z" fill="${hc}"/>`
   +`<ellipse class="eye" cx="20" cy="29" rx="1.7" ry="2" fill="#2d2a4a"/><ellipse class="eye" cx="28" cy="29" rx="1.7" ry="2" fill="#2d2a4a"/><circle cx="16.8" cy="32.5" r="2.2" fill="#ff8fab" opacity=".55"/><circle cx="31.2" cy="32.5" r="2.2" fill="#ff8fab" opacity=".55"/><path d="M20.5 33.5q3.5 3 7 0" stroke="#2d2a4a" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>`}
  return `<span class="av" style="--c:${c};width:${s}px;height:${s}px"><svg viewBox="0 0 48 48" aria-hidden="true">${f}</svg></span>`}
-function row(i,showDate){const c=catOf(i.cat),m=memOf(i.member);const meta=[showDate?shortDate(i.date):'',c.name,m.name,i.fixed?'קבועה':''].filter(Boolean).map(esc).join(' · ');
+function row(i,showDate){const c=catOf(i.cat);const meta=[showDate?shortDate(i.date):'',catNames(i),memNames(i),i.fixed?'קבועה':''].filter(Boolean).map(esc).join(' · ');
  return `<button class="row" data-act="${i.fixed?'editRec':'editTx'}" data-id="${esc(i.id)}"><span class="ico" style="--c:${esc(c.color)}">${ic(c.icon)}</span><span class="rt"><b>${esc(i.name)}</b><small>${meta}</small></span><span class="amt${i.type==='income'?' inc':''}">${i.type==='income'?'+':''}${money(i.amount)}</span></button>`}
 const radio=(name,val,label,cur)=>`<label><input class="sr" type="radio" name="${name}" value="${esc(val)}"${val===cur?' checked':''}><span>${label}</span></label>`;
-function catChips(sel,withAdd){return `<div class="fl"><span>קטגוריה</span><div class="chips">${S.cats.map(c=>`<label class="chip" data-type="${esc(c.type)}" style="--c:${esc(c.color)}"><input class="sr" type="radio" name="cat" value="${esc(c.id)}"${c.id===sel?' checked':''}><span><i class="d"></i>${esc(c.name)}</span></label>`).join('')}${withAdd?`<button type="button" class="addc" data-act="newCat">${ic('plus')}קטגוריה חדשה</button>`:''}</div></div>`}
-function memChips(sel){return `<div class="fl"><span>שיוך לבן בית</span><div class="chips">${S.members.map(m=>`<label class="chip" style="--c:${esc(m.color)}"><input class="sr" type="radio" name="member" value="${esc(m.id)}"${m.id===sel?' checked':''}><span>${esc(m.name)}</span></label>`).join('')}</div></div>`}
+function catChips(sel,withAdd,multi){const A=[].concat(sel);return `<div class="fl"><span>${multi?'קטגוריה <em class="hintm">אפשר לסמן כמה</em>':'קטגוריה'}</span><div class="chips">${S.cats.map(c=>`<label class="chip" data-type="${esc(c.type)}" style="--c:${esc(c.color)}"><input class="sr" type="${multi?'checkbox':'radio'}" name="cat" value="${esc(c.id)}"${A.includes(c.id)?' checked':''}><span><i class="d"></i>${esc(c.name)}</span></label>`).join('')}${withAdd?`<button type="button" class="addc" data-act="newCat">${ic('plus')}קטגוריה חדשה</button>`:''}</div></div>`}
+function memChips(sel,multi){const A=[].concat(sel);return `<div class="fl"><span>${multi?'שיוך לבן בית <em class="hintm">אפשר לסמן כמה</em>':'שיוך לבן בית'}</span><div class="chips">${S.members.map(m=>`<label class="chip" style="--c:${esc(m.color)}"><input class="sr" type="${multi?'checkbox':'radio'}" name="member" value="${esc(m.id)}"${A.includes(m.id)?' checked':''}><span>${esc(m.name)}</span></label>`).join('')}</div></div>`}
 function swatches(sel){return `<div class="chips">${PALETTE.map(c=>`<label class="chip sw2" style="--c:${c}"><input class="sr" type="radio" name="color" value="${c}"${c===sel?' checked':''} aria-label="צבע"><span></span></label>`).join('')}</div>`}
 
 /* ---------- views ---------- */
@@ -614,7 +622,7 @@ function vHome(){
   <div class="meter"><i style="width:${Math.min(100,spent)}%"></i></div>
   <div class="ml">ההוצאות הן ${spent}% מההכנסות</div>
   <div class="st3"><button data-act="bd" data-id="inc"><small>הכנסות</small>${money(s.inc)}<i class="go">לפירוט ‹</i></button><button data-act="bd" data-id="fx"><small>הוצאות קבועות</small>${money(s.fx)}<i class="go">לפירוט ‹</i></button><button data-act="bd" data-id="vr"><small>הוצאות משתנות</small>${money(s.vr)}<i class="go">לפירוט ‹</i></button></div></section>`;
- const g={};for(const i of L)if(i.type==='expense')g[i.cat]=(g[i.cat]||0)+i.amount;
+ const g={};for(const i of L)if(i.type==='expense')for(const c of catsOf(i))g[c]=(g[c]||0)+catShare(i,c);
  const by=Object.entries(g).map(([cat,sum])=>({cat,sum})).sort((a,b)=>b.sum-a.sum);
  h+=`<section class="card"><h2>לאן הלך הכסף<span class="mut">לחיצה על קטגוריה לפירוט</span></h2>`;
  if(!by.length)h+=empty('אין הוצאות בחודש הזה עדיין');
@@ -623,7 +631,7 @@ function vHome(){
  h+='</section>';
  const ms=range(ymAdd(UI.ym,-5),UI.ym).map(ym=>({ym,...sums(itemsOf(ym))}));const mx=Math.max(1,...ms.map(x=>Math.max(x.inc,x.exp)));
  h+=`<section class="card"><h2>חצי שנה אחרונה<span class="lgd"><i class="li"></i>הכנסות<i class="le"></i>הוצאות</span></h2><div class="bars">${ms.map((x,k)=>`<button class="bc${x.ym===UI.ym?' on':''}" data-act="goMonth" data-id="${x.ym}" aria-label="${ymName(x.ym)}: הכנסות ${moneyT(x.inc)}, הוצאות ${moneyT(x.exp)}"><span class="bp"><i class="bi" style="height:${x.inc/mx*100}%;animation-delay:${k*.06}s"></i><i class="be" style="height:${x.exp/mx*100}%;animation-delay:${k*.06+.08}s"></i></span><small>${MS[+x.ym.slice(5)-1]}</small></button>`).join('')}</div></section>`;
- h+=`<section class="card"><h2>לפי בני הבית<button class="link" data-act="tab" data-id="fam">לכל הפרטים</button></h2><div class="hsx">${S.members.map(m=>{const sum=L.filter(i=>i.type==='expense'&&i.member===m.id).reduce((a,i)=>a+i.amount,0);return `<button class="mchip" data-act="member" data-id="${esc(m.id)}">${avatar(m,36)}<span><b>${esc(m.name)}</b>${money(sum)}</span></button>`}).join('')}</div></section>`;
+ h+=`<section class="card"><h2>לפי בני הבית<button class="link" data-act="tab" data-id="fam">לכל הפרטים</button></h2><div class="hsx">${S.members.map(m=>{const sum=L.filter(i=>i.type==='expense').reduce((a,i)=>a+memShare(i,m.id),0);return `<button class="mchip" data-act="member" data-id="${esc(m.id)}">${avatar(m,36)}<span><b>${esc(m.name)}</b>${money(sum)}</span></button>`}).join('')}</div></section>`;
  const rc=L.filter(i=>!i.fixed).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
  h+=`<section class="card"><h2>תנועות אחרונות<button class="link" data-act="tab" data-id="tx">לכל התנועות</button></h2>${rc.length?rc.map(i=>row(i,true)).join(''):empty('עוד אין הוצאות שוטפות החודש. לחצו על + כדי להוסיף.')}</section>`;
  const op=S.wish.filter(w=>!w.done).sort(byPrio).slice(0,3);
@@ -631,20 +639,20 @@ function vHome(){
  return h}
 function txList(){
  const vars=itemsOf(UI.ym).filter(i=>!i.fixed);let f=vars;
- if(UI.cat)f=f.filter(i=>i.cat===UI.cat);
- const q=UI.q.trim();if(q)f=f.filter(i=>[i.name,i.note,catOf(i.cat).name,memOf(i.member).name].join(' ').includes(q));
+ if(UI.cat)f=f.filter(i=>catsOf(i).includes(UI.cat));
+ const q=UI.q.trim();if(q)f=f.filter(i=>[i.name,i.note,catNames(i),memNames(i)].join(' ').includes(q));
  const s=sums(f);let h=`<div class="sumline"><span>הוצאות: ${money(s.exp)}</span><span>הכנסות: ${money(s.inc)}</span></div>`;
  if(!f.length)return h+`<div class="card" style="margin-top:12px">${empty(vars.length?'לא נמצאו תנועות שמתאימות לסינון':'אין עדיין תנועות שוטפות בחודש הזה. לחצו על + כדי להוסיף.')}</div>`;
  const g={};f.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(i=>(g[i.date]=g[i.date]||[]).push(i));
  return h+Object.entries(g).map(([d,a])=>`<h3 class="dh">${esc(dayName(d))}</h3><div class="card list">${a.map(i=>row(i)).join('')}</div>`).join('')}
-function recRow(r,off){const c=catOf(r.cat),m=memOf(r.member);
- const st=off?(r.start>UI.ym?`תתחיל ב${ymName(r.start)}`:`נעצרה החל מ${ymName(r.stop)}`):`ב-${r.day||1} לחודש · ${m.name} · ${c.name}`;
+function recRow(r,off){const c=catOf(r.cat);
+ const st=off?(r.start>UI.ym?`תתחיל ב${ymName(r.start)}`:`נעצרה החל מ${ymName(r.stop)}`):`ב-${r.day||1} לחודש · ${memNames(r)} · ${catNames(r)}`;
  return `<div class="row"><span class="ico" style="--c:${esc(c.color)}">${ic(c.icon)}</span><button class="rt" data-act="editRec" data-id="${esc(r.id)}"><b>${esc(r.name)}</b><small>${esc(st)}</small></button><span class="amt${r.type==='income'?' inc':''}">${money(r.amount)}</span>${off?(r.stop&&r.stop<=UI.ym?`<button class="btn sm ghost" data-act="resume" data-id="${esc(r.id)}">חידוש</button>`:''):`<button class="ib sm" data-act="pause" data-id="${esc(r.id)}" aria-label="עצירת ${esc(r.name)}">${ic('pause')}</button>`}</div>`}
 function vTx(){
  const L=itemsOf(UI.ym),vars=L.filter(i=>!i.fixed),fixed=S.rec.filter(r=>active(r,UI.ym));
  let h=`<div class="seg"><button aria-pressed="${UI.txMode==='var'}" data-act="txMode" data-id="var">שוטפות · ${vars.length}</button><button aria-pressed="${UI.txMode==='fixed'}" data-act="txMode" data-id="fixed">קבועות · ${fixed.length}</button></div>`;
  if(UI.txMode==='var'){
-  const used=[...new Set(vars.map(i=>i.cat))];
+  const used=[...new Set(vars.flatMap(catsOf))];
   h+=`<div class="srch">${ic('search')}<input id="q" type="search" placeholder="חיפוש לפי שם, קטגוריה או בן בית" value="${esc(UI.q)}" aria-label="חיפוש תנועות"></div>`;
   h+=`<div class="hsx"><button class="fc" aria-pressed="${!UI.cat}" data-act="cat" data-id="">הכל</button>${used.map(id=>{const c=catOf(id);return `<button class="fc" style="--c:${esc(c.color)}" aria-pressed="${UI.cat===id}" data-act="cat" data-id="${esc(id)}"><i class="d"></i>${esc(c.name)}</button>`}).join('')}</div>`;
   h+=`<div id="txList">${txList()}</div>`;
@@ -688,7 +696,7 @@ function openSheet(title,html,mount){$('#sheetBody').innerHTML=`<header class="s
 function closeSheet(){$('#sheet').hidden=true;$('#scrim').hidden=true;document.body.style.overflow=''}
 function ask(title,text,btns){askFns=btns.map(b=>b.fn);openSheet(title,`<p class="note" style="font-size:15px;margin:0 0 16px">${esc(text)}</p><div class="stackb">${btns.map((b,i)=>`<button class="btn wide ${b.c||''}" data-act="askBtn" data-i="${i}">${esc(b.l)}</button>`).join('')}<button class="btn ghost wide" data-act="close">ביטול</button></div>`)}
 function newDraft(rec){return{mode:'new',type:'expense',amount:'',name:'',cat:'shop',member:'all',date:defDate(),rec:!!rec,day:Math.min(28,DAY),note:''}}
-function readDraft(f,d){const fd=new FormData(f);return{...d,type:fd.get('type')||d.type,amount:fd.get('amount')||'',name:fd.get('name')||'',cat:fd.get('cat')||d.cat,member:fd.get('member')||d.member,date:fd.get('date')||d.date,rec:d.mode==='new'?!!fd.get('rec'):d.rec,day:fd.get('day')||d.day,note:fd.get('note')||''}}
+function readDraft(f,d){const fd=new FormData(f);return{...d,type:fd.get('type')||d.type,amount:fd.get('amount')||'',name:fd.get('name')||'',cat:fd.get('cat')||d.cat,member:fd.get('member')||d.member,cats:fd.getAll('cat'),mems:fd.getAll('member'),date:fd.get('date')||d.date,rec:d.mode==='new'?!!fd.get('rec'):d.rec,day:fd.get('day')||d.day,note:fd.get('note')||''}}
 function ensureSel(f){const vis=[...f.querySelectorAll('input[name=cat]')].filter(i=>i.closest('.chip').dataset.type===f.dataset.t);if(vis.length&&!vis.some(i=>i.checked))vis[0].checked=true;if(!f.querySelector('input[name=member]:checked')){const a=f.querySelector('input[name=member]');if(a)a.checked=true}}
 function openTx(d){curTx=d;const ed=d.mode!=='new',isRec=d.mode==='editRec'||d.rec;
  const html=`<form class="f" id="txf" data-t="${esc(d.type)}" data-rec="${isRec?1:0}" novalidate>
@@ -696,7 +704,7 @@ function openTx(d){curTx=d;const ed=d.mode!=='new',isRec=d.mode==='editRec'||d.r
  <div class="seg">${radio('type','expense','הוצאה',d.type)}${radio('type','income','הכנסה',d.type)}</div>
  <div class="amtw"><input class="amtIn" name="amount" inputmode="decimal" placeholder="0" value="${esc(d.amount)}" aria-label="סכום בשקלים" autocomplete="off"><em>₪</em></div>
  <label class="fl">תיאור<input name="name" value="${esc(d.name)}" placeholder="למשל: קנייה בסופר" maxlength="60"></label>
- ${catChips(d.cat,true)}${memChips(d.member)}
+ ${catChips(catsOf(d),true,true)}${memChips(memsOf(d),true)}<p class="note splitn" hidden></p>
  ${d.mode==='new'?`<label class="tog"><input type="checkbox" name="rec"${d.rec?' checked':''}><span class="sw"></span><span><b>פעולה קבועה</b><small>תתחדש אוטומטית בכל חודש, החל מ${ymName(UI.ym)}</small></span></label>`:''}
  <label class="fl noRec">תאריך<input type="date" name="date" value="${esc(d.date||defDate())}"></label>
  <label class="fl onlyRec">יום החיוב בחודש<input type="number" name="day" min="1" max="28" inputmode="numeric" value="${esc(d.day||1)}"></label>
@@ -707,24 +715,32 @@ function openTx(d){curTx=d;const ed=d.mode!=='new',isRec=d.mode==='editRec'||d.r
  ${ed?`<div class="row2">${d.mode==='editRec'?`<button type="button" class="btn ghost" data-act="pause" data-id="${esc(d.id)}">${ic('pause')}עצירה</button>`:''}<button type="button" class="btn danger" data-act="${d.mode==='editRec'?'delRec':'delTx'}" data-id="${esc(d.id)}">${ic('trash')}מחיקה</button></div>`:''}</form>`;
  openSheet(d.mode==='new'?'הוספת הוצאה / הכנסה':d.mode==='editRec'?'עריכת פעולה קבועה':'עריכת תנועה',html,b=>{
   const f=b.querySelector('#txf');ensureSel(f);
-  f.addEventListener('change',e=>{if(e.target.name==='type'){f.dataset.t=e.target.value;ensureSel(f)}if(e.target.name==='rec')f.dataset.rec=e.target.checked?1:0});
+  const sn=f.querySelector('.splitn'),upd=()=>{const cs=[...f.querySelectorAll('input[name=cat]:checked')].filter(i=>i.closest('.chip').dataset.type===f.dataset.t).length,ms=f.querySelectorAll('input[name=member]:checked').length;
+   if(!f.querySelector('input[name=member]:checked')){const a=f.querySelector('input[name=member]');if(a)a.checked=true}
+   const a=parseFloat(String(f.amount.value).replace(/[^\d.]/g,''))||0,parts=[];if(cs>1)parts.push(`בין ${cs} קטגוריות`);if(ms>1)parts.push(`בין ${ms} בני בית`);
+   sn.hidden=!parts.length;if(parts.length)sn.textContent=`הסכום יתחלק שווה ${parts.join(' ו')}`+(a?` (${ms>1?moneyT(a/ms)+' לכל אחד':moneyT(a/cs)+' לכל קטגוריה'})`:'')};upd();
+  f.addEventListener('input',e=>{if(e.target.name==='amount')upd()});
+  f.addEventListener('change',e=>{if(e.target.name==='type'){f.dataset.t=e.target.value;ensureSel(f)}if(e.target.name==='rec')f.dataset.rec=e.target.checked?1:0;if(e.target.name==='cat'||e.target.name==='member'||e.target.name==='type')upd()});
   f.addEventListener('submit',e=>{e.preventDefault();saveTx(f,d)});
   if(d.mode==='new'&&!d.amount)setTimeout(()=>f.amount.focus(),260)})}
+function clean2(o){for(const k of ['cats','mems'])if(o[k]===undefined)delete o[k];return o}
 function saveTx(f,d){const fd=new FormData(f);const amount=parseFloat(String(fd.get('amount')||'').replace(/[^\d.]/g,''));const err=f.querySelector('#txErr');
  if(!(amount>0)){err.textContent='נא להזין סכום גדול מאפס';err.hidden=false;f.amount.focus();return}
- const type=fd.get('type'),cat=fd.get('cat')||'',member=fd.get('member')||'all',name=String(fd.get('name')||'').trim()||catOf(cat).name,note=String(fd.get('note')||'').trim();
+ const type=fd.get('type'),cs=fd.getAll('cat').filter(id=>catOf(id).type===type),ms=fd.getAll('member').filter(id=>S.members.some(m=>m.id===id));
+ if(!cs.length){err.textContent='נא לבחור לפחות קטגוריה אחת';err.hidden=false;return}
+ const cat=cs[0],member=ms[0]||'all',cats=cs.length>1?cs:undefined,mems=ms.length>1?ms:undefined,name=String(fd.get('name')||'').trim()||cs.map(c=>catOf(c).name).join(' + '),note=String(fd.get('note')||'').trim();
  const day=Math.min(28,Math.max(1,parseInt(fd.get('day'))||1)),date=fd.get('date')||defDate();
  snap();let msg='נשמר';
- if(d.mode==='new'){if(fd.get('rec')){S.rec.push({id:uid(),type,name,amount,cat,member,day,start:UI.ym,stop:null});msg=`נוספה פעולה קבועה החל מ${ymName(UI.ym)}`}
-  else{S.tx.push({id:uid(),type,name,amount,cat,member,date,note});msg=date.slice(0,7)===UI.ym?(type==='income'?'ההכנסה נוספה':'ההוצאה נוספה'):`נוסף ל${ymName(date.slice(0,7))}`}}
- else if(d.mode==='editTx'){const t=S.tx.find(x=>x.id===d.id);if(t)Object.assign(t,{type,name,amount,cat,member,date,note})}
- else{const r=S.rec.find(x=>x.id===d.id);if(r){if(r.start<UI.ym&&active(r,UI.ym)){S.rec.push({id:uid(),type,name,amount,cat,member,day,start:UI.ym,stop:r.stop});r.stop=UI.ym;r.replaced=true;msg=`השינוי יחול מ${ymName(UI.ym)}`}else Object.assign(r,{type,name,amount,cat,member,day})}}
+ if(d.mode==='new'){if(fd.get('rec')){S.rec.push(clean2({id:uid(),type,name,amount,cat,member,cats,mems,day,start:UI.ym,stop:null}));msg=`נוספה פעולה קבועה החל מ${ymName(UI.ym)}`}
+  else{S.tx.push(clean2({id:uid(),type,name,amount,cat,member,cats,mems,date,note}));msg=date.slice(0,7)===UI.ym?(type==='income'?'ההכנסה נוספה':'ההוצאה נוספה'):`נוסף ל${ymName(date.slice(0,7))}`}}
+ else if(d.mode==='editTx'){const t=S.tx.find(x=>x.id===d.id);if(t){Object.assign(t,{type,name,amount,cat,member,date,note,cats,mems});clean2(t)}}
+ else{const r=S.rec.find(x=>x.id===d.id);if(r){if(r.start<UI.ym&&active(r,UI.ym)){S.rec.push(clean2({id:uid(),type,name,amount,cat,member,cats,mems,day,start:UI.ym,stop:r.stop}));r.stop=UI.ym;r.replaced=true;msg=`השינוי יחול מ${ymName(UI.ym)}`}else{Object.assign(r,{type,name,amount,cat,member,day,cats,mems});clean2(r)}}}
  closeSheet();commit();toast(msg,1)}
 function openPause(id){const r=S.rec.find(x=>x.id===id);if(!r)return;const nx=ymAdd(UI.ym,1);
  const doIt=y=>{snap();r.stop=y;closeSheet();commit();toast(`"${r.name}" נעצרה החל מ${ymName(y)}`,1)};
  ask(`עצירת "${r.name}"`,'הפעולה תפסיק להירשם אוטומטית. החודשים הקודמים נשארים כפי שהיו, ואפשר לחדש אותה בכל רגע.',[{l:`עצירה החל מ${ymName(UI.ym)}`,fn:()=>doIt(UI.ym)},{l:`עצירה החל מ${ymName(nx)}`,c:'ghost',fn:()=>doIt(nx)}])}
 function openMember(id,per){const m=memOf(id);const months=per==='a'?range(firstYM(),UI.ym):[UI.ym];
- let tot=0;const by={},items=[];for(const ym of months)for(const i of itemsOf(ym))if(i.type==='expense'&&i.member===m.id){tot+=i.amount;by[i.cat]=(by[i.cat]||0)+i.amount;items.push(i)}
+ let tot=0;const by={},items=[];for(const ym of months)for(const i of itemsOf(ym))if(i.type==='expense'){const sh=memShare(i,m.id);if(!sh)continue;tot+=sh;const cs=catsOf(i);for(const c of cs)by[c]=(by[c]||0)+sh/cs.length;items.push(i)}
  const bl=Object.entries(by).sort((a,b)=>b[1]-a[1]),mx=bl.length?bl[0][1]:1;
  const html=`<div class="mh">${avatar(m,60)}<div><b class="mn">${esc(m.name)}</b><small>${esc(m.label||ROLE[m.role])}</small></div><button class="btn sm ghost" data-act="editMember" data-id="${esc(m.id)}">${ic('edit')}עריכה</button></div>
  <div class="seg"><button aria-pressed="${per!=='a'}" data-act="memPer" data-id="${esc(m.id)}" data-p="m">${ymName(UI.ym)}</button><button aria-pressed="${per==='a'}" data-act="memPer" data-id="${esc(m.id)}" data-p="a">מצטבר</button></div>
@@ -785,9 +801,9 @@ function openBreakdown(k){const L=itemsOf(UI.ym);
  const f=k==='inc'?L.filter(i=>i.type==='income'):k==='fx'?L.filter(i=>i.type==='expense'&&i.fixed):L.filter(i=>i.type==='expense'&&!i.fixed);
  const name={inc:'הכנסות',fx:'הוצאות קבועות',vr:'הוצאות משתנות'}[k]||'';const tot=f.reduce((a,i)=>a+i.amount,0);
  const all=sums(L);const share=k==='inc'?'':all.exp?` · ${Math.round(tot/all.exp*100)}% מכלל ההוצאות`:'';
- const g={};f.forEach(i=>(g[i.cat]=g[i.cat]||[]).push(i));
- const groups=Object.entries(g).map(([c,a])=>({c,a:a.slice().sort((x,y)=>y.amount-x.amount),s:a.reduce((x,i)=>x+i.amount,0)})).sort((x,y)=>y.s-x.s);
- const bm={};f.forEach(i=>bm[i.member]=(bm[i.member]||0)+i.amount);const mem=Object.entries(bm).sort((a,b)=>b[1]-a[1]);
+ const g={};f.forEach(i=>catsOf(i).forEach(c=>(g[c]=g[c]||[]).push(i)));
+ const groups=Object.entries(g).map(([c,a])=>({c,a:a.slice().sort((x,y)=>y.amount-x.amount),s:a.reduce((x,i)=>x+catShare(i,c),0)})).sort((x,y)=>y.s-x.s);
+ const bm={};f.forEach(i=>memsOf(i).forEach(m=>bm[m]=(bm[m]||0)+memShare(i,m)));const mem=Object.entries(bm).sort((a,b)=>b[1]-a[1]);
  let h=`<div class="mtot"><small>סך ה${name} ב${ymName(UI.ym)}</small>${money(tot)}<small>${f.length} ${f.length===1?'פריט':'פריטים'}${share}</small></div>`;
  if(!f.length)h+=empty(k==='inc'?'עוד לא הוזנו הכנסות לחודש הזה':k==='fx'?'אין הוצאות קבועות בחודש הזה':'אין הוצאות משתנות בחודש הזה');
  if(mem.length>1)h+=`<div class="hsx" style="margin:4px 0 6px">${mem.map(([id,v])=>{const m=memOf(id);return `<span class="mchip">${avatar(m,30)}<span><b>${esc(m.name)}</b>${money(v)}</span></span>`}).join('')}</div>`;
@@ -840,8 +856,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'memPer':openMember(id,b.dataset.p);break;
  case 'editMember':openMemberEdit(memOf(id));break;
  case 'newMember':openMemberEdit(null);break;
- case 'delMember':{const m=memOf(id);ask(`הסרת ${m.name}`,'כל ההוצאות שמשויכות אליו/ה יעברו ל"כלל הבית".',[{l:'הסרה',c:'danger',fn(){snap();for(const x of [...S.tx,...S.rec,...S.wish])if(x.member===id)x.member='all';S.members=S.members.filter(x=>x.id!==id);closeSheet();commit();toast(`${m.name} הוסר/ה`,1)}}]);break}
- case 'newCat':{const f=$('#txf');if(!f)break;const d=readDraft(f,curTx);openCat(null,cid=>openTx({...d,cat:cid,type:catOf(cid).type}),f.dataset.t);break}
+ case 'delMember':{const m=memOf(id);ask(`הסרת ${m.name}`,'כל ההוצאות שמשויכות אליו/ה יעברו ל"כלל הבית".',[{l:'הסרה',c:'danger',fn(){snap();for(const x of [...S.tx,...S.rec,...S.wish]){if(x.mems){x.mems=x.mems.filter(v=>v!==id);if(x.mems.length<2){x.member=x.mems[0]||'all';delete x.mems}else x.member=x.mems[0]}if(x.member===id)x.member='all'}S.members=S.members.filter(x=>x.id!==id);closeSheet();commit();toast(`${m.name} הוסר/ה`,1)}}]);break}
+ case 'newCat':{const f=$('#txf');if(!f)break;const d=readDraft(f,curTx);openCat(null,cid=>{const t=catOf(cid).type,cs=[...d.cats.filter(x=>catOf(x).type===t),cid];openTx({...d,cat:cs[0],cats:cs,type:t})},f.dataset.t);break}
  case 'newCatS':openCat(null,openSettings);break;
  case 'editCat':openCat(S.cats.find(c=>c.id===id),openSettings);break;
  case 'delCat':S.cats=S.cats.filter(c=>c.id!==id);commit();openSettings();toast('הקטגוריה נמחקה');break;
