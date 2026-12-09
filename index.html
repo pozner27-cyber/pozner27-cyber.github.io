@@ -199,7 +199,7 @@ details.card summary::-webkit-details-marker{display:none}
 .tog input:focus-visible+.sw{outline:2px solid var(--pri)}
 .tog b{display:block;font-weight:600}.tog small{color:var(--mut);font-size:13px}
 .nav{position:fixed;inset:auto 0 0 0;z-index:20;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:2px solid var(--line);border-radius:26px 26px 0 0;padding:4px 8px calc(4px + env(safe-area-inset-bottom))}
-.nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:end}
+.nav .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));align-items:end}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:13px;color:var(--mut);min-height:56px;justify-content:center}
 .nav i{display:grid;place-items:center;height:26px}
 .nav button[aria-current=page]{color:var(--pri);font-weight:600}
@@ -274,6 +274,20 @@ details.card summary::-webkit-details-marker{display:none}
  .famin{display:flex;align-items:center;gap:8px}.famin span{font-weight:600;white-space:nowrap}.famin input{flex:1;min-width:0}
 .hintm{font-style:normal;font-size:12.5px;font-weight:500;color:var(--pri);margin-inline-start:6px}
 .splitn{margin:-4px 0 0;color:var(--pri);font-weight:500}
+.hsv{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:14px;font-weight:600;color:#138a5e;background:light-dark(rgba(19,138,94,.12),rgba(95,211,165,.16));padding:4px 12px;border-radius:99px}.hsv svg{width:18px;height:18px}
+html.night .hero .hsv{color:#9ff0cc}
+.svsum{display:flex;align-items:center;gap:14px;background:linear-gradient(160deg,light-dark(#e3fbef,#1f4d3d),light-dark(#c9f2df,#173d31));border:0}.svsum>svg{width:84px;height:64px;flex:none}
+.svsum>div{display:flex;flex-direction:column}.svsum small{color:var(--mut);font-size:14px}.svsum .num{font-size:34px;font-weight:700;color:light-dark(#0f6b49,#9ff0cc)}.svsum span{font-size:13.5px;color:var(--mut)}
+.gcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:0 14px}
+.gc{border-top:5px solid var(--c)}.gc .gh{display:flex;align-items:center;gap:12px;width:100%;text-align:start}.gc .gh>svg{color:var(--mut);width:18px}
+.gem{width:46px;height:46px;flex:none;border-radius:16px;display:grid;place-items:center;font-size:24px;background:color-mix(in srgb,var(--c) 16%,var(--card))}.gem.sm{width:38px;height:38px;font-size:19px;border-radius:13px}
+.gv{display:flex;align-items:baseline;gap:8px;margin:12px 0 8px;flex-wrap:wrap}.gv .num{font-size:28px;font-weight:700}.gv small{color:var(--mut);font-size:14px}
+.gbar{position:relative;height:16px;border-radius:99px;background:var(--soft);overflow:hidden;margin-bottom:12px}.gbar i{position:absolute;inset:0 0 0 auto;border-radius:99px;background:repeating-linear-gradient(-45deg,var(--c),var(--c) 10px,color-mix(in srgb,var(--c) 80%,#fff) 10px,color-mix(in srgb,var(--c) 80%,#fff) 20px);animation:growX .9s cubic-bezier(.34,1.56,.64,1) both;transform-origin:right}
+.gbar span{position:absolute;inset:0;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:var(--ink)}
+.gc.add{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed var(--line);box-shadow:none;background:transparent;color:var(--mut);min-height:150px;width:100%}.gc.add b{color:var(--ink)}
+.gmini .rt .bar{display:block;margin-top:6px}.gmini .amt{display:flex;flex-direction:column;align-items:flex-end}.gmini .amt small{font-size:12px;color:var(--mut);font-weight:500}
+.svt{display:flex;align-items:baseline;gap:8px;margin:-4px 0 6px}.svt small{color:var(--mut)}.svt .num{font-size:24px;font-weight:700;color:light-dark(#0f6b49,#9ff0cc)}
+.emo .chip span{font-size:22px;padding:4px 10px}.sw2{display:block;width:22px;height:22px;border-radius:50%;padding:0!important}
 .bdg{margin:14px 0 4px}.bdh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.bdh b{flex:1;font-weight:600}.bdg>.bar{display:block;margin-bottom:4px}
 .guess{margin:0 0 10px;font-size:13px;color:#8a5a00;background:#fff1c7;padding:4px 10px;border-radius:999px;display:inline-block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -304,6 +318,7 @@ details.card summary::-webkit-details-marker{display:none}
  #view[data-tab=home]{columns:2;column-gap:22px}
  #view[data-tab=home]>*{break-inside:avoid;display:inline-block;width:100%}
  #view[data-tab=tx],#view[data-tab=wish]{max-width:880px}
+ #view[data-tab=save]{max-width:980px}
  .fam{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
  #sheet{inset:0;margin:auto;width:600px;max-width:calc(100vw - 48px);height:fit-content;max-height:88vh;border-radius:30px;padding:10px 24px 24px;box-shadow:0 30px 80px -20px rgba(0,0,0,.4)}
  #sheet .grab{display:none}
@@ -389,6 +404,7 @@ details.card summary::-webkit-details-marker{display:none}
   <button data-act="tab" data-id="home"><i data-ic="pie"></i>ראשי</button>
   <button data-act="tab" data-id="tx"><i data-ic="list"></i>תנועות</button>
   <button data-act="add" aria-label="הוספת הוצאה או הכנסה"><span class="f"><i data-ic="plus"></i></span>הוספה</button>
+  <button data-act="tab" data-id="save"><i data-ic="pig"></i>חיסכון</button>
   <button data-act="tab" data-id="fam"><i data-ic="users"></i>בני הבית</button>
   <button data-act="tab" data-id="wish"><i data-ic="gift"></i>לקנות</button>
 </div></nav>
@@ -406,6 +422,7 @@ const PR={5:['דחוף','#d64545'],4:['עדיפות גבוהה','#e5762b'],3:['�
 const PALETTE=['#2b59c3','#e89a10','#e2557a','#3f8f89','#8a63d2','#b7773a','#64748b','#d64545','#2f8fcf','#138a5e','#c2410c','#0f766e'];
 const ICONS=['tag','home','book','cart','shield','star','paw','bolt','heart','car','wallet','coins','gift','user'];
 const P={
+pig:'<path d="M18.5 9.3c1 .5 1.8 1.4 2 2.7H19c-.4 1.3-1.2 2.3-2.2 3V19h-2.6v-2h-4v2H7.6v-3.3C5.9 14.6 5 13 5 11.2 5 7.9 8.1 5.5 12 5.5c1.1 0 2.1.2 3 .5L17.6 4v3.4c.4.5.7 1.2.9 1.9z"/><circle cx="15.5" cy="10" r=".7" fill="currentColor"/><path d="M10 8.3h3"/>',
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
 book:'<path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/>',
 cart:'<circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2 3h3l2.6 12.2a1 1 0 0 0 1 .8h9.7a1 1 0 0 0 1-.8L21 7H6"/>',
@@ -465,7 +482,7 @@ const CATS0=[
  {id:'allow',name:'קצבאות והחזרים',type:'income',color:'#0f766e',icon:'coins'},
  {id:'oinc',name:'הכנסה אחרת',type:'income',color:'#4d9a3a',icon:'tag'}];
 
-function emptyState(){return {v:1,members:[{id:'all',name:'כלל הבית',role:'home',label:'הוצאות משותפות',color:'#64748b'}],cats:CATS0.map(c=>({...c})),rec:[],tx:[],wish:[]}}
+function emptyState(){return {v:1,members:[{id:'all',name:'כלל הבית',role:'home',label:'הוצאות משותפות',color:'#64748b'}],cats:CATS0.map(c=>({...c})),rec:[],tx:[],wish:[],goals:[],sv:[]}}
 function sample(){
  const m=n=>ymAdd(CUR,n),S0=m(-3);
  const members=[
@@ -508,14 +525,18 @@ function sample(){
   W("טלוויזיה 65 אינץ'",3900,2,'fun','אפשר לחכות למבצעים'),
   W('מכונת קפה',1200,1,'home',''),
   W('כיסא בטיחות לרכב',700,5,'shop','',{id:'w-seat',member:'itai',done:true,bought:m(-1)+'-14',paid:650,txId:'tx-seat'})];
- return {v:1,members,cats:CATS0.map(c=>({...c})),rec,tx,wish};
+ const goals=[{id:'g-em',name:'קרן חירום',emoji:'🛟',color:'#138a5e',target:30000,plan:[{from:m(-5),amt:1000}]},
+  {id:'g-trip',name:'חופשה משפחתית',emoji:'✈️',color:'#2f8fcf',target:12000,plan:[{from:m(-3),amt:800}]},
+  {id:'g-car',name:'רכב חדש',emoji:'🚗',color:'#8a63d2',target:60000,plan:[]}];
+ const sv=[{id:uid(),goal:'g-em',amount:8000,date:m(-5)+'-01',note:'סכום התחלתי',init:true},{id:uid(),goal:'g-car',amount:5000,date:m(-2)+'-03',note:'בונוס מהעבודה'},{id:uid(),goal:'g-trip',amount:-400,date:m(-1)+'-18',note:'מקדמה למלון'}];
+ return {v:1,members,cats:CATS0.map(c=>({...c})),rec,tx,wish,goals,sv};
 }
 
 let S=null,store=true,fresh=false;
 try{const r=localStorage.getItem(K);if(r)S=JSON.parse(r)}catch(e){store=false}
 if(!S||!Array.isArray(S.members)){S=emptyState();fresh=true}
 const UI={tab:'home',ym:CUR,txMode:'var',cat:'',q:'',wishSort:'prio'};
-try{const t=localStorage.getItem(K+'.tab');if(t&&['home','tx','fam','wish'].includes(t))UI.tab=t}catch(e){}
+try{const t=localStorage.getItem(K+'.tab');if(t&&['home','tx','fam','wish','save'].includes(t))UI.tab=t}catch(e){}
 function persist(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){store=false}}
 const cache=new Map();
 function commit(){cache.clear();persist();render();syncPush()}
@@ -529,8 +550,15 @@ const memOf=id=>S.members.find(m=>m.id===id)||S.members[0]||{id:'all',name:'כל
 const active=(r,ym)=>r.start<=ym&&(!r.stop||ym<r.stop);
 function itemsOf(ym){if(cache.has(ym))return cache.get(ym);
  const f=S.rec.filter(r=>active(r,ym)).map(r=>({id:r.id,type:r.type,name:r.name,amount:+r.amount,cat:r.cat,member:r.member,cats:r.cats,mems:r.mems,date:ym+'-'+pad(Math.min(r.day||1,28)),fixed:true}));
- const L=f.concat(S.tx.filter(t=>t.date&&t.date.slice(0,7)===ym).map(t=>({...t,amount:+t.amount})));cache.set(ym,L);return L}
-function sums(L){let inc=0,fx=0,vr=0;for(const i of L){if(i.type==='income')inc+=i.amount;else if(i.fixed)fx+=i.amount;else vr+=i.amount}return{inc,fx,vr,exp:fx+vr,bal:inc-fx-vr}}
+ const L=f.concat(S.tx.filter(t=>t.date&&t.date.slice(0,7)===ym).map(t=>({...t,amount:+t.amount})));L.ym=ym;cache.set(ym,L);return L}
+function sums(L){let inc=0,fx=0,vr=0;for(const i of L){if(i.type==='income')inc+=i.amount;else if(i.fixed)fx+=i.amount;else vr+=i.amount}const sav=L.ym?savedIn(L.ym):0;return{inc,fx,vr,exp:fx+vr,sav,bal:inc-fx-vr-sav}}
+const gPlan=(g,ym)=>{let a=0;for(const p of g.plan||[])if(p.from<=ym)a=+p.amt||0;return a};
+function savedIn(ym){let t=0;for(const x of S.sv||[])if(!x.init&&x.date&&x.date.slice(0,7)===ym)t+=+x.amount||0;for(const g of S.goals||[])t+=gPlan(g,ym);return t}
+function gFirst(g){return (g.plan||[]).filter(p=>+p.amt>0).map(p=>p.from).sort()[0]}
+function gHist(g){const H=(S.sv||[]).filter(x=>x.goal===g.id).map(x=>({...x,amount:+x.amount||0}));const f=gFirst(g);
+ if(f)for(const ym of range(f,CUR)){const a=gPlan(g,ym);if(a>0)H.push({id:'auto-'+ym,goal:g.id,amount:a,date:ym+'-01',note:'הפקדה חודשית קבועה',auto:true})}
+ return H.sort((a,b)=>b.date.localeCompare(a.date))}
+const goalBal=g=>gHist(g).reduce((a,x)=>a+x.amount,0);
 function firstYM(){let f=UI.ym;for(const r of S.rec)if(r.start<f)f=r.start;for(const t of S.tx){const y=(t.date||'').slice(0,7);if(y&&y<f)f=y}return f}
 function range(a,b){const o=[];let x=a;while(x<=b&&o.length<120){o.push(x);x=ymAdd(x,1)}return o}
 const catsOf=i=>i.cats&&i.cats.length>1?i.cats:[i.cat];
@@ -588,14 +616,15 @@ function memChips(sel,multi){const A=[].concat(sel);return `<div class="fl"><spa
 function swatches(sel){return `<div class="chips">${PALETTE.map(c=>`<label class="chip sw2" style="--c:${c}"><input class="sr" type="radio" name="color" value="${c}"${c===sel?' checked':''} aria-label="צבע"><span></span></label>`).join('')}</div>`}
 
 /* ---------- views ---------- */
-const TITLES={home:['תקציב משק הבית · תמונת מצב חודשית','Homezy'],tx:['הוצאות והכנסות','תנועות'],fam:['כמה יצא על כל אחד','בני הבית'],wish:['מה צריך לקנות, לפי סדר עדיפות','רשימת קניות']};
+const TITLES={save:['כסף בצד, למטרות של הבית','חיסכון'],home:['תקציב משק הבית · תמונת מצב חודשית','Homezy'],tx:['הוצאות והכנסות','תנועות'],fam:['כמה יצא על כל אחד','בני הבית'],wish:['מה צריך לקנות, לפי סדר עדיפות','רשימת קניות']};
 function render(anim){
+ if(!Array.isArray(S.goals))S.goals=[];if(!Array.isArray(S.sv))S.sv=[];
  let[sub,t]=TITLES[UI.tab];const fam=famName(),ht=$('#hTitle');
  if(UI.tab==='home'){if(fam){t='משפחת '+fam;sub='Homezy · תמונת מצב חודשית'}ht.dataset.act='famName';ht.setAttribute('role','button');ht.setAttribute('aria-label','עריכת שם המשפחה');ht.classList.toggle('noname',!fam)}
  else{delete ht.dataset.act;ht.removeAttribute('role');ht.removeAttribute('aria-label');ht.classList.remove('noname')}
  $('#hSub').textContent=sub;ht.textContent=t;
- const mb=$('#monthBar');mb.hidden=UI.tab==='wish';if(!mb.hidden)mb.innerHTML=monthBar();
- const v=$('#view');v.dataset.tab=UI.tab;v.classList.toggle('anim',!!anim);v.innerHTML=({home:vHome,tx:vTx,fam:vFam,wish:vWish})[UI.tab]();if(anim)countUp();
+ const mb=$('#monthBar');mb.hidden=UI.tab==='wish'||UI.tab==='save';if(!mb.hidden)mb.innerHTML=monthBar();
+ const v=$('#view');v.dataset.tab=UI.tab;v.classList.toggle('anim',!!anim);v.innerHTML=({home:vHome,tx:vTx,fam:vFam,wish:vWish,save:vSaving})[UI.tab]();if(anim)countUp();
  document.querySelectorAll('.nav [data-act=tab]').forEach(b=>b.dataset.id===UI.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  $('#warn').hidden=store;
 }
@@ -616,9 +645,10 @@ function vHome(){
  <button class="row" data-act="add" data-id="rec"><span class="sn">2</span><span class="rt"><b>הכנסות והוצאות קבועות</b><small>משכורת, שכירות/משכנתא, גנים, ביטוחים, חוגים</small></span></button>
  <button class="row" data-act="add"><span class="sn">3</span><span class="rt"><b>הוצאות שוטפות</b><small>סופר, דלק, מסעדות… אפשר גם בהקלטה קולית</small></span></button></section>`}
  h+=`<section class="card hero" aria-label="סיכום ${ymName(UI.ym)}">${scene()}
-  <div class="hl">${s.bal>=0?'יתרה נותרת / חיסכון החודש':'חריגה מהתקציב החודש'}</div>
+  <div class="hl">${s.bal>=0?'יתרה נותרת החודש':'חריגה מהתקציב החודש'}</div>
   <div class="big">${money(s.bal,1)}</div>
   <div class="hs">${s.inc?(s.bal>=0?`נשארים ${rate}% מההכנסות`:`ההוצאות גבוהות מההכנסות ב-${moneyT(-s.bal)}`):'עוד לא הוזנו הכנסות לחודש הזה'}</div>
+  ${s.sav?`<button class="hsv" data-act="tab" data-id="save">${ic('pig')}${s.sav>0?'הופרשו לחיסכון':'נמשכו מהחיסכון'} ${moneyT(Math.abs(s.sav))}</button>`:''}
   <div class="meter"><i style="width:${Math.min(100,spent)}%"></i></div>
   <div class="ml">ההוצאות הן ${spent}% מההכנסות</div>
   <div class="st3"><button data-act="bd" data-id="inc"><small>הכנסות</small>${money(s.inc)}<i class="go">לפירוט ‹</i></button><button data-act="bd" data-id="fx"><small>הוצאות קבועות</small>${money(s.fx)}<i class="go">לפירוט ‹</i></button><button data-act="bd" data-id="vr"><small>הוצאות משתנות</small>${money(s.vr)}<i class="go">לפירוט ‹</i></button></div></section>`;
@@ -632,6 +662,7 @@ function vHome(){
  const ms=range(ymAdd(UI.ym,-5),UI.ym).map(ym=>({ym,...sums(itemsOf(ym))}));const mx=Math.max(1,...ms.map(x=>Math.max(x.inc,x.exp)));
  h+=`<section class="card"><h2>חצי שנה אחרונה<span class="lgd"><i class="li"></i>הכנסות<i class="le"></i>הוצאות</span></h2><div class="bars">${ms.map((x,k)=>`<button class="bc${x.ym===UI.ym?' on':''}" data-act="goMonth" data-id="${x.ym}" aria-label="${ymName(x.ym)}: הכנסות ${moneyT(x.inc)}, הוצאות ${moneyT(x.exp)}"><span class="bp"><i class="bi" style="height:${x.inc/mx*100}%;animation-delay:${k*.06}s"></i><i class="be" style="height:${x.exp/mx*100}%;animation-delay:${k*.06+.08}s"></i></span><small>${MS[+x.ym.slice(5)-1]}</small></button>`).join('')}</div></section>`;
  h+=`<section class="card"><h2>לפי בני הבית<button class="link" data-act="tab" data-id="fam">לכל הפרטים</button></h2><div class="hsx">${S.members.map(m=>{const sum=L.filter(i=>i.type==='expense').reduce((a,i)=>a+memShare(i,m.id),0);return `<button class="mchip" data-act="member" data-id="${esc(m.id)}">${avatar(m,36)}<span><b>${esc(m.name)}</b>${money(sum)}</span></button>`}).join('')}</div></section>`;
+ if(S.goals.length){const tot=S.goals.reduce((a,g)=>a+goalBal(g),0);h+=`<section class="card"><h2>החסכונות שלנו<button class="link" data-act="tab" data-id="save">לכל הקופות</button></h2><div class="svt"><small>סך הכל בצד</small>${money(tot)}</div>${S.goals.slice(0,3).map(gMini).join('')}</section>`}
  const rc=L.filter(i=>!i.fixed).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
  h+=`<section class="card"><h2>תנועות אחרונות<button class="link" data-act="tab" data-id="tx">לכל התנועות</button></h2>${rc.length?rc.map(i=>row(i,true)).join(''):empty('עוד אין הוצאות שוטפות החודש. לחצו על + כדי להוסיף.')}</section>`;
  const op=S.wish.filter(w=>!w.done).sort(byPrio).slice(0,3);
@@ -670,6 +701,63 @@ function vFam(){
  let h=`<p class="note">החודש = ${ymName(UI.ym)} · מצטבר = מ${ymName(all[0])} ועד החודש המוצג. לחצו על כרטיס לפירוט.</p><div class="fam">`;
  h+=S.members.map(m=>`<button class="card mc" data-act="member" data-id="${esc(m.id)}">${avatar(m,52)}<b>${esc(m.name)}</b><small>${esc(m.label||ROLE[m.role])}</small><div class="mt"><span>החודש</span>${money(memTotal(m.id,[UI.ym]))}</div><div class="mt"><span>מצטבר</span>${money(memTotal(m.id,all))}</div></button>`).join('');
  return h+`<button class="card mc add" data-act="newMember">${ic('plus')}<b>הוספת בן בית</b><small>הורה, ילד או חיית מחמד</small></button></div>`}
+const EMO=['🛟','✈️','🚗','🏠','🎓','💍','🎁','📱','🏖️','🛋️','👶','💰','🎉','🐶','🩺','🔧'];
+function gPct(g,b){return g.target>0?Math.max(0,Math.min(100,Math.round(b/g.target*100))):0}
+function gEta(g,b){const a=gPlan(g,ymAdd(CUR,1));if(!(g.target>0))return a>0?`${moneyT(a)} בכל חודש`:'';if(b>=g.target)return 'הגעתם ליעד! 🎉';if(!(a>0))return `חסרים ${moneyT(g.target-b)}`;
+ const n=Math.ceil((g.target-b)/a),ym=ymAdd(CUR,n);return `${moneyT(a)} בחודש · ביעד ב${ymName(ym)}`}
+function gMini(g){const b=goalBal(g),p=gPct(g,b);return `<button class="row gmini" data-act="goal" data-id="${esc(g.id)}"><span class="gem" style="--c:${esc(g.color)}">${esc(g.emoji||'💰')}</span><span class="rt"><b>${esc(g.name)}</b>${g.target>0?`<span class="bar"><i style="width:${Math.max(p,2)}%;background:${esc(g.color)}"></i></span>`:`<small>${esc(gEta(g,b))}</small>`}</span><span class="amt">${money(b)}${g.target>0?`<small>${p}%</small>`:''}</span></button>`}
+function vSaving(){
+ const tot=S.goals.reduce((a,g)=>a+goalBal(g),0),mon=savedIn(CUR),auto=S.goals.reduce((a,g)=>a+gPlan(g,CUR),0);
+ let h=`<section class="card svsum">${PIG}<div><small>סך הכל בצד</small>${money(tot,1)}<span>${MN[+CUR.slice(5)-1]}: ${mon>=0?'הופרשו':'נמשכו'} ${moneyT(Math.abs(mon))}${auto?` · מתוכם ${moneyT(auto)} בהפקדה קבועה`:''}</span></div></section>`;
+ if(!S.goals.length)h+=`<section class="card start"><h2>בואו נתחיל לחסוך 🐷</h2><p class="note" style="margin:0 0 12px">פותחים "קופה" לכל מטרה – קרן חירום, חופשה, רכב, לימודים. אפשר להפקיד מתי שרוצים, או לקבוע סכום שיופרש אוטומטית בכל חודש. מה שמופרש לחיסכון יורד מהיתרה החודשית, כך שתמיד רואים כמה באמת נשאר.</p><button class="btn wide" data-act="newGoal">${ic('plus')}יצירת קופת חיסכון</button></section>`;
+ h+=`<div class="gcs">`+S.goals.map(g=>{const b=goalBal(g),p=gPct(g,b),e=gEta(g,b);
+  return `<article class="card gc" style="--c:${esc(g.color)}"><button class="gh" data-act="goal" data-id="${esc(g.id)}"><span class="gem">${esc(g.emoji||'💰')}</span><span class="rt"><b>${esc(g.name)}</b>${e?`<small>${esc(e)}</small>`:''}</span>${ic('chevL')}</button>
+  <div class="gv">${money(b)}${g.target>0?`<small>מתוך ${moneyT(g.target)}</small>`:''}</div>
+  ${g.target>0?`<div class="gbar"><i style="width:${Math.max(p,2)}%"></i><span>${p}%</span></div>`:''}
+  <div class="row2"><button class="btn sm" data-act="dep" data-id="${esc(g.id)}" data-s="1">${ic('plus')}הפקדה</button><button class="btn sm ghost" data-act="dep" data-id="${esc(g.id)}" data-s="-1">משיכה</button></div></article>`}).join('')+
+  (S.goals.length?`<button class="card gc add" data-act="newGoal">${ic('plus')}<b>קופה חדשה</b><small>מטרה נוספת לחסוך אליה</small></button>`:'')+`</div>`;
+ const H=S.goals.flatMap(gHist).filter(x=>!x.auto).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+ if(H.length)h+=`<section class="card"><h2>פעולות אחרונות</h2>${H.map(svRow).join('')}</section>`;
+ return h}
+function svRow(x){const g=S.goals.find(q=>q.id===x.goal)||{};return `<div class="row"><span class="gem sm" style="--c:${esc(g.color||'#64748b')}">${esc(g.emoji||'💰')}</span><button class="rt" ${x.auto?'':`data-act="editSv" data-id="${esc(x.id)}"`}><b>${esc(x.note||(x.amount>=0?'הפקדה':'משיכה'))}</b><small>${esc([shortDate(x.date),g.name].filter(Boolean).join(' · '))}</small></button><span class="amt ${x.amount>=0?'inc':''}">${x.amount<0?'−':'+'}${money(Math.abs(x.amount))}</span></div>`}
+function openGoalView(g){const b=goalBal(g),p=gPct(g,b),H=gHist(g);
+ openSheet(`${g.emoji||'💰'} ${g.name}`,`<div class="mtot"><small>נחסך עד היום</small>${money(b)}<small>${g.target>0?`${p}% מהיעד של ${moneyT(g.target)}`:'ללא יעד'}${gEta(g,b)?' · '+esc(gEta(g,b)):''}</small></div>
+ ${g.target>0?`<div class="gbar" style="--c:${esc(g.color)};margin:0 0 14px"><i style="width:${Math.max(p,2)}%"></i><span>${p}%</span></div>`:''}
+ <div class="row2"><button class="btn" data-act="dep" data-id="${esc(g.id)}" data-s="1">${ic('plus')}הפקדה</button><button class="btn ghost" data-act="dep" data-id="${esc(g.id)}" data-s="-1">משיכה</button></div>
+ <h3 class="dh">היסטוריה</h3>${H.length?H.map(svRow).join(''):empty('עוד אין הפקדות בקופה הזו')}
+ <div class="stackb" style="margin-top:14px"><button class="btn ghost wide" data-act="editGoal" data-id="${esc(g.id)}">${ic('edit')}עריכת הקופה</button></div>`)}
+function openGoal(g){const isNew=!g;g=g||{name:'',emoji:'🛟',color:PALETTE[9],target:'',plan:[]};const mo=gPlan(g,CUR)||'';
+ const html=`<form class="f" id="gf"><label class="fl">שם הקופה<input name="name" value="${esc(g.name)}" maxlength="40" placeholder="למשל: חופשה בקיץ"></label>
+ <div class="fl"><span>אייקון</span><div class="chips emo">${EMO.map(e=>`<label class="chip"><input class="sr" type="radio" name="emoji" value="${e}"${e===g.emoji?' checked':''}><span>${e}</span></label>`).join('')}</div></div>
+ <div class="fl"><span>צבע</span><div class="chips">${PALETTE.map(c=>`<label class="chip" style="--c:${c}"><input class="sr" type="radio" name="color" value="${c}"${c===g.color?' checked':''}><span class="sw2" style="background:${c}"></span></label>`).join('')}</div></div>
+ <label class="fl">יעד לחיסכון (₪)<input name="target" inputmode="decimal" value="${esc(g.target||'')}" placeholder="לא חובה"></label>
+ <label class="fl">הפקדה חודשית קבועה (₪)<input name="monthly" inputmode="decimal" value="${esc(mo)}" placeholder="לא חובה – אפשר להפקיד ידנית"><small class="note">${isNew?`תתחיל מ${ymName(CUR)} ותרד מהיתרה של כל חודש`:`שינוי יחול מ${ymName(CUR)} והלאה`}</small></label>
+ ${isNew?`<label class="fl">כבר יש לכם כסף בצד למטרה הזו? (₪)<input name="init" inputmode="decimal" placeholder="לא חובה"><small class="note">לא ירד מהיתרה של החודש</small></label>`:''}
+ <p class="err" id="gErr" hidden></p><button class="btn wide">${isNew?'יצירת הקופה':'שמירה'}</button>
+ ${isNew?'':`<button type="button" class="btn danger wide" data-act="delGoal" data-id="${esc(g.id)}">${ic('trash')}מחיקת הקופה</button>`}</form>`;
+ openSheet(isNew?'קופת חיסכון חדשה':'עריכת קופה',html,b=>{const f=b.querySelector('#gf');if(isNew)setTimeout(()=>f.name.focus(),250);
+  f.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(f),num=k=>parseFloat(String(fd.get(k)||'').replace(/[^\d.]/g,''))||0;
+   const name=String(fd.get('name')||'').trim();if(!name){const er=f.querySelector('#gErr');er.textContent='נא לתת שם לקופה';er.hidden=false;return}
+   snap();const v={name,emoji:fd.get('emoji')||'💰',color:fd.get('color')||PALETTE[9],target:num('target')},m=num('monthly');
+   let t=isNew?{id:uid(),plan:[]}:S.goals.find(x=>x.id===g.id);Object.assign(t,v);
+   if(m!==gPlan(t,CUR)){t.plan=(t.plan||[]).filter(p=>p.from<CUR);t.plan.push({from:CUR,amt:m})}
+   if(isNew){S.goals.push(t);const i=num('init');if(i>0)S.sv.push({id:uid(),goal:t.id,amount:i,date:TODAY,note:'סכום התחלתי',init:true})}
+   closeSheet();commit();if(isNew)confetti();toast(isNew?`הקופה "${name}" נפתחה`:'נשמר',1)})})}
+function openDep(g,sgn,x){const ed=!!x,b=goalBal(g);sgn=ed?(x.amount<0?-1:1):sgn;
+ const html=`<form class="f" id="df"><p class="note" style="margin:0">${g.emoji||'💰'} ${esc(g.name)} · יש בקופה ${moneyT(b)}</p>
+ <div class="amtw"><input class="amtIn" name="amount" inputmode="decimal" placeholder="0" value="${ed?Math.abs(x.amount):''}" aria-label="סכום בשקלים" autocomplete="off"><em>₪</em></div>
+ <label class="fl">תאריך<input type="date" name="date" value="${esc(ed?x.date:TODAY)}"></label>
+ <label class="fl">הערה<input name="note" value="${esc(ed?x.note||'':'')}" placeholder="${sgn>0?'למשל: בונוס, מתנה':'למשל: תשלום על הטיסה'}"></label>
+ <p class="note" style="margin:0">${sgn>0?'ההפקדה תרד מהיתרה של החודש':'המשיכה תחזור ליתרה של החודש'}${x&&x.init?' (סכום התחלתי – לא משפיע על היתרה)':''}</p>
+ <p class="err" id="dErr" hidden></p><button class="btn wide">${ed?'שמירה':sgn>0?'הפקדה לקופה':'משיכה מהקופה'}</button>
+ ${ed?`<button type="button" class="btn danger wide" data-act="delSv" data-id="${esc(x.id)}">${ic('trash')}מחיקה</button>`:''}</form>`;
+ openSheet(ed?'עריכת פעולה':sgn>0?'הפקדה לחיסכון':'משיכה מהחיסכון',html,bd=>{const f=bd.querySelector('#df');if(!ed)setTimeout(()=>f.amount.focus(),250);
+  f.addEventListener('submit',e=>{e.preventDefault();const fd=new FormData(f),a=parseFloat(String(fd.get('amount')||'').replace(/[^\d.]/g,''))||0,er=f.querySelector('#dErr');
+   if(!(a>0)){er.textContent='נא להזין סכום גדול מאפס';er.hidden=false;return}
+   const avail=b-(ed?x.amount:0);if(sgn<0&&a>avail+0.001){er.textContent=`אפשר למשוך עד ${moneyT(avail)}`;er.hidden=false;return}
+   snap();const v={amount:sgn*a,date:fd.get('date')||TODAY,note:String(fd.get('note')||'').trim()};
+   if(ed)Object.assign(S.sv.find(q=>q.id===x.id),v);else S.sv.push({id:uid(),goal:g.id,...v});
+   closeSheet();commit();if(!ed&&sgn>0)confetti();toast(ed?'נשמר':sgn>0?`הופקדו ${moneyT(a)} ל${g.name}`:`נמשכו ${moneyT(a)} מ${g.name}`,1)})})}
 function vWish(){
  const op=S.wish.filter(w=>!w.done),done=S.wish.filter(w=>w.done);
  const srt=UI.wishSort==='prio'?byPrio:UI.wishSort==='price'?(a,b)=>b.price-a.price:(a,b)=>(b.added||'').localeCompare(a.added||'');
@@ -829,6 +917,7 @@ function openSettings(){
  <h3 class="dh">ניהול נתונים</h3><div class="row2"><button class="btn ghost" data-act="loadSample">טעינת נתוני דוגמה</button><button class="btn danger" data-act="wipe">${ic('trash')}התחלה מאפס</button></div>`;
  openSheet('הגדרות',html)}
 function tryImport(text){let o=null;try{o=JSON.parse(text)}catch(e){}
+ if(o&&typeof o==='object'){o.goals=o.goals||[];o.sv=o.sv||[]}
  if(!o||!['members','cats','rec','tx','wish'].every(k=>Array.isArray(o[k]))){const er=$('#impErr');if(er){er.textContent='זה לא נראה כמו גיבוי תקין של האפליקציה';er.hidden=false}return}
  o.tx.forEach(t=>t.amount=+t.amount||0);o.rec.forEach(r=>r.amount=+r.amount||0);o.wish.forEach(w=>{w.price=+w.price||0;w.priority=+w.priority||3});
  ask('שחזור מגיבוי',`בגיבוי יש ${o.tx.length} תנועות, ${o.rec.length} פעולות קבועות ו-${o.wish.length} פריטים ברשימת הקניות. הנתונים הנוכחיים יוחלפו.`,[{l:'שחזור',fn(){snap();S=o;closeSheet();commit();toast('הנתונים שוחזרו',1)}}])}
@@ -842,6 +931,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'settings':openSettings();break;
  case 'bd':openBreakdown(id);break;
  case 'famName':openFamName();break;
+ case 'newGoal':openGoal(null);break;
+ case 'goal':{const g=S.goals.find(x=>x.id===id);if(g)openGoalView(g);break}
+ case 'editGoal':{const g=S.goals.find(x=>x.id===id);if(g)openGoal(g);break}
+ case 'dep':{const g=S.goals.find(x=>x.id===id);if(g)openDep(g,+b.dataset.s||1);break}
+ case 'editSv':{const x=S.sv.find(q=>q.id===id);const g=x&&S.goals.find(q=>q.id===x.goal);if(g)openDep(g,1,x);break}
+ case 'delSv':snap();S.sv=S.sv.filter(x=>x.id!==id);closeSheet();commit();toast('הפעולה נמחקה',1);break;
+ case 'delGoal':{const g=S.goals.find(x=>x.id===id);if(!g)break;ask(`מחיקת "${g.name}"`,'הקופה וכל ההיסטוריה שלה יימחקו, וההפקדות יחזרו ליתרות של החודשים. אפשר לבטל מיד אחרי.',[{l:'מחיקה',c:'danger',fn(){snap();S.goals=S.goals.filter(x=>x.id!==id);S.sv=S.sv.filter(x=>x.goal!==id);closeSheet();commit();toast('הקופה נמחקה',1)}}]);break}
  case 'close':closeSheet();break;
  case 'mPrev':UI.ym=ymAdd(UI.ym,-1);render(true);break;
  case 'mNext':UI.ym=ymAdd(UI.ym,1);render(true);break;
@@ -1078,7 +1174,7 @@ document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('.v
 /* ---------- live sharing between family phones (Firebase Realtime Database) ---------- */
 const FB_CONFIG={apiKey:"AIzaSyC-1P373N0inVF9hgIR5I4dXLh2GQlaTwQ",authDomain:"homezy-dbef3.firebaseapp.com",databaseURL:"https://homezy-dbef3-default-rtdb.europe-west1.firebasedatabase.app",projectId:"homezy-dbef3",storageBucket:"homezy-dbef3.firebasestorage.app",messagingSenderId:"661499466336",appId:"1:661499466336:web:e461d6b765eb784a462905"};
 const FBV='10.12.2';
-const COLS=['members','cats','rec','tx','wish'];
+const COLS=['members','cats','rec','tx','wish','goals','sv'];
 const SY={on:false,ready:false,db:null,fb:null,hid:null,code:null,uid:null,last:{},applying:false,online:false,count:1,err:''};
 const syncKey=K+'.sync';
 const loadSync=()=>{try{return JSON.parse(localStorage.getItem(syncKey)||'null')}catch(e){return null}};
