@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f4f8ff">
 <script>window.hzTheme=function(t){var r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme;var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#16182e':'#f4f8ff'};try{hzTheme(localStorage.getItem('homezy.theme'))}catch(e){}</script>
 <title>Homezy</title>
@@ -29,7 +30,7 @@
 --sun:#ffc94d;--pink:#ff8fab;
 --sky1:light-dark(#bfe6ff,#2b2f6a);--sky2:light-dark(#e8e4ff,#4a3f86);--hill1:light-dark(#9be5b8,#3f7a69);--hill2:light-dark(#6fd19a,#2f6656);
 --sh:0 4px 0 light-dark(rgba(91,108,255,.10),rgba(0,0,0,.25)),0 14px 30px -18px rgba(45,42,74,.25)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-theme=light] body{color-scheme:light}:root[data-theme=dark] body{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
