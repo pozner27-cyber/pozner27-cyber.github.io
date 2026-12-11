@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f4f8ff">
+<script>window.hzTheme=function(t){var r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme;var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);var m=document.querySelector('meta[name=theme-color]');if(m)m.content=d?'#16182e':'#f4f8ff'};try{hzTheme(localStorage.getItem('homezy.theme'))}catch(e){}</script>
 <title>Homezy</title>
 <meta name="description" content="Homezy – ניהול תקציב ומשק בית למשפחה">
 <meta name="application-name" content="Homezy">
@@ -288,6 +289,7 @@ html.night .hero .hsv{color:#9ff0cc}
 .gmini .rt .bar{display:block;margin-top:6px}.gmini .amt{display:flex;flex-direction:column;align-items:flex-end}.gmini .amt small{font-size:12px;color:var(--mut);font-weight:500}
 .svt{display:flex;align-items:baseline;gap:8px;margin:-4px 0 6px}.svt small{color:var(--mut)}.svt .num{font-size:24px;font-weight:700;color:light-dark(#0f6b49,#9ff0cc)}
 .emo .chip span{font-size:22px;padding:4px 10px}.sw2{display:block;width:22px;height:22px;border-radius:50%;padding:0!important}
+
 .bdg{margin:14px 0 4px}.bdh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.bdh b{flex:1;font-weight:600}.bdg>.bar{display:block;margin-bottom:4px}
 .guess{margin:0 0 10px;font-size:13px;color:#8a5a00;background:#fff1c7;padding:4px 10px;border-radius:999px;display:inline-block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -909,7 +911,8 @@ function openFamName(){openSheet('שם המשפחה',`<p class="note" style="mar
 function openSettings(){
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
  const inst=STANDALONE?`<p class="note" style="margin:0">Homezy מותקנת במכשיר הזה. אפשר לפתוח אותה מהאייקון במסך הבית.</p>`:bip?`<p class="note" style="margin:0 0 12px">התקינו את Homezy כאפליקציה עם אייקון משלה, שנפתחת במסך מלא ועובדת גם בלי אינטרנט.</p><button class="btn wide" data-act="install">${ic('down')}התקנת Homezy</button>`:`<p class="note" style="margin:0">${ios?'באייפון: פתחו את הדף ב-Safari, לחצו על כפתור השיתוף ובחרו "הוספה למסך הבית".':'באנדרואיד: פתחו את הדף ב-Chrome, לחצו על התפריט ⋮ ובחרו "התקנת אפליקציה" או "הוספה למסך הבית".'}</p>`;
- const html=`<h3 class="dh">שם המשפחה</h3><div class="card flat list"><button class="row" data-act="famName"><span class="rt"><b>${famName()?'משפחת '+esc(famName()):'עוד לא הוגדר'}</b><small>מופיע למעלה במסך הבית</small></span>${ic('chevL')}</button></div>`+syncSection()+`<h3 class="dh">התקנה בטלפון</h3><div class="card flat">${inst}</div><h3 class="dh">גיבוי ושחזור</h3><div class="card flat"><p class="note" style="margin:0 0 12px">הנתונים נשמרים אוטומטית בדפדפן הזה. כדאי לשמור גיבוי מדי פעם – כך אפשר גם להעביר את הנתונים לטלפון או למחשב אחר.</p>
+ let th='auto';try{th=localStorage.getItem('homezy.theme')||'auto'}catch(e){}
+ const html=`<h3 class="dh">מראה</h3><div class="seg thm">${[['auto','אוטומטי'],['light','☀️ בהיר'],['dark','🌙 חשוך']].map(([k,l])=>`<button data-act="theme" data-id="${k}" aria-pressed="${th===k}">${l}</button>`).join('')}</div><p class="note" style="margin:6px 2px 0">${th==='auto'?'כרגע לפי הגדרות הטלפון/המחשב':'נשמר במכשיר הזה'}</p><h3 class="dh">שם המשפחה</h3><div class="card flat list"><button class="row" data-act="famName"><span class="rt"><b>${famName()?'משפחת '+esc(famName()):'עוד לא הוגדר'}</b><small>מופיע למעלה במסך הבית</small></span>${ic('chevL')}</button></div>`+syncSection()+`<h3 class="dh">התקנה בטלפון</h3><div class="card flat">${inst}</div><h3 class="dh">גיבוי ושחזור</h3><div class="card flat"><p class="note" style="margin:0 0 12px">הנתונים נשמרים אוטומטית בדפדפן הזה. כדאי לשמור גיבוי מדי פעם – כך אפשר גם להעביר את הנתונים לטלפון או למחשב אחר.</p>
  <div class="row2">${dl||TOP?`<button class="btn" data-act="dlBackup">${ic('down')}הורדת גיבוי</button>`:''}<button class="btn ghost" data-act="copyBackup">${ic('copy')}העתקת גיבוי</button></div>
  <div class="f" style="margin-top:16px"><label class="fl">שחזור מקובץ גיבוי<input type="file" id="impFile" accept=".json,application/json,text/plain"></label>
  <label class="fl">או הדבקת טקסט גיבוי<textarea id="impText" dir="ltr"></textarea></label><button class="btn ghost wide" data-act="importText">שחזור מהטקסט</button><p class="err" id="impErr" hidden></p></div></div>
@@ -931,6 +934,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'settings':openSettings();break;
  case 'bd':openBreakdown(id);break;
  case 'famName':openFamName();break;
+ case 'theme':{try{id==='auto'?localStorage.removeItem('homezy.theme'):localStorage.setItem('homezy.theme',id)}catch(e){}hzTheme(id);openSettings();toast(id==='dark'?'מסך חשוך':id==='light'?'מסך בהיר':'לפי הגדרות המכשיר');break}
  case 'newGoal':openGoal(null);break;
  case 'goal':{const g=S.goals.find(x=>x.id===id);if(g)openGoalView(g);break}
  case 'editGoal':{const g=S.goals.find(x=>x.id===id);if(g)openGoal(g);break}
