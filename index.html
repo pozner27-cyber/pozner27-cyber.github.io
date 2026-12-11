@@ -82,6 +82,7 @@ html.night .hero .meter{background:rgba(255,255,255,.14);border-color:rgba(255,2
 .st3 .num{font-weight:600;font-size:clamp(14px,4.3vw,17px)}
 .donut{position:relative;width:200px;height:200px;margin:2px auto 12px}
 .donut svg{width:100%;height:100%}
+.dnb{display:block;width:100%;text-align:start}.dnb h2 .mut{color:var(--pri)}.donut.sm{width:170px;height:170px;margin:0 auto 4px;transition:transform .2s}.dnb:active .donut.sm{transform:scale(.95)}
 .dc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .dc small{color:var(--mut);font-size:13px}.dc .num{font-size:22px;font-weight:700}
 .legend{display:flex;flex-direction:column}
@@ -680,11 +681,7 @@ function vHome(){
   <div class="st3"><button data-act="bd" data-id="inc"><small>הכנסות</small>${money(s.inc)}<i class="go">לפירוט ‹</i></button><button data-act="bd" data-id="fx"><small>הוצאות קבועות</small>${money(s.fx)}<i class="go">לפירוט ‹</i></button><button data-act="bd" data-id="vr"><small>הוצאות משתנות</small>${money(s.vr)}<i class="go">לפירוט ‹</i></button></div></section>`;
  const g={};for(const i of L)if(i.type==='expense')for(const c of catsOf(i))g[c]=(g[c]||0)+catShare(i,c);
  const by=Object.entries(g).map(([cat,sum])=>({cat,sum})).sort((a,b)=>b.sum-a.sum);
- h+=`<section class="card"><h2>לאן הלך הכסף<span class="mut">לחיצה על קטגוריה לפירוט</span></h2>`;
- if(!by.length)h+=empty('אין הוצאות בחודש הזה עדיין');
- else h+=`<div class="donut">${donut(by,s.exp)}<div class="dc"><small>סך ההוצאות</small>${money(s.exp,1)}</div></div><div class="legend">${by.map(b=>{const c=catOf(b.cat),p=Math.round(b.sum/s.exp*100);
-  return `<button class="lg" data-act="goCat" data-id="${esc(b.cat)}"><span class="ico sm" style="--c:${esc(c.color)}">${ic(c.icon)}</span><span class="ln">${esc(c.name)}</span><span class="pc">${p}%</span>${money(b.sum)}<span class="bar"><i style="width:${Math.max(p,1)}%;background:${esc(c.color)}"></i></span></button>`}).join('')}</div>`;
- h+='</section>';
+ h+=`<section class="card dnc"><button class="dnb" data-act="moneyMap" aria-label="לאן הלך הכסף – לפירוט"><h2>לאן הלך הכסף<span class="mut">${by.length?'לחיצה לפירוט ‹':''}</span></h2>${by.length?`<div class="donut sm">${donut(by,s.exp)}<div class="dc"><small>סך ההוצאות</small>${money(s.exp,1)}</div></div>`:empty('אין הוצאות בחודש הזה עדיין')}</button></section>`;
  const ms=range(ymAdd(UI.ym,-5),UI.ym).map(ym=>({ym,...sums(itemsOf(ym))}));const mx=Math.max(1,...ms.map(x=>Math.max(x.inc,x.exp)));
  h+=`<section class="card"><h2>חצי שנה אחרונה<span class="lgd"><i class="li"></i>הכנסות<i class="le"></i>הוצאות</span></h2><div class="bars">${ms.map((x,k)=>`<button class="bc${x.ym===UI.ym?' on':''}" data-act="goMonth" data-id="${x.ym}" aria-label="${ymName(x.ym)}: הכנסות ${moneyT(x.inc)}, הוצאות ${moneyT(x.exp)}"><span class="bp"><i class="bi" style="height:${x.inc/mx*100}%;animation-delay:${k*.06}s"></i><i class="be" style="height:${x.exp/mx*100}%;animation-delay:${k*.06+.08}s"></i></span><small>${MS[+x.ym.slice(5)-1]}</small></button>`).join('')}</div></section>`;
  h+=`<section class="card"><h2>לפי בני הבית<button class="link" data-act="tab" data-id="fam">לכל הפרטים</button></h2><div class="hsx">${S.members.map(m=>{const sum=L.filter(i=>i.type==='expense').reduce((a,i)=>a+memShare(i,m.id),0);return `<button class="mchip" data-act="member" data-id="${esc(m.id)}">${avatar(m,36)}<span><b>${esc(m.name)}</b>${money(sum)}</span></button>`}).join('')}</div></section>`;
@@ -984,6 +981,10 @@ function openFamName(){openSheet('שם המשפחה',`<p class="note" style="mar
  const f=b.querySelector('#famF'),inp=f.fam;setTimeout(()=>inp.focus(),250);
  const save=v=>{const h=S.members.find(m=>m.id==='all');if(!h)return;v=(v||'').trim().replace(/^משפחת\s+/,'').trim();if(v)h.family=v;else delete h.family;closeSheet();commit();toast(v?'שם המשפחה נשמר':'השם הוסר')};
  f.onsubmit=e=>{e.preventDefault();save(inp.value)};const d=b.querySelector('#famDel');if(d)d.onclick=()=>save('')})}
+function openMoneyMap(){const L=itemsOf(UI.ym),s=sums(L);const g={};for(const i of L)if(i.type==='expense')for(const c of catsOf(i))g[c]=(g[c]||0)+catShare(i,c);
+ const by=Object.entries(g).map(([cat,sum])=>({cat,sum})).sort((a,b)=>b.sum-a.sum);
+ openSheet(`לאן הלך הכסף · ${ymName(UI.ym)}`,by.length?`<div class="donut">${donut(by,s.exp)}<div class="dc"><small>סך ההוצאות</small>${money(s.exp)}</div></div><p class="note" style="text-align:center;margin:0 0 8px">לחיצה על קטגוריה מציגה את כל ההוצאות שלה</p><div class="legend">${by.map(b=>{const c=catOf(b.cat),p=Math.round(b.sum/s.exp*100);
+  return `<button class="lg" data-act="goCat" data-id="${esc(b.cat)}"><span class="ico sm" style="--c:${esc(c.color)}">${ic(c.icon)}</span><span class="ln">${esc(c.name)}</span><span class="pc">${p}%</span>${money(b.sum)}<span class="bar"><i style="width:${Math.max(p,1)}%;background:${esc(c.color)}"></i></span></button>`}).join('')}</div>`:empty('אין הוצאות בחודש הזה עדיין'))}
 function openSettings(){
  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
  const inst=STANDALONE?`<p class="note" style="margin:0">Homezy מותקנת במכשיר הזה. אפשר לפתוח אותה מהאייקון במסך הבית.</p>`:bip?`<p class="note" style="margin:0 0 12px">התקינו את Homezy כאפליקציה עם אייקון משלה, שנפתחת במסך מלא ועובדת גם בלי אינטרנט.</p><button class="btn wide" data-act="install">${ic('down')}התקנת Homezy</button>`:`<p class="note" style="margin:0">${ios?'באייפון: פתחו את הדף ב-Safari, לחצו על כפתור השיתוף ובחרו "הוספה למסך הבית".':'באנדרואיד: פתחו את הדף ב-Chrome, לחצו על התפריט ⋮ ובחרו "התקנת אפליקציה" או "הוספה למסך הבית".'}</p>`;
@@ -1030,6 +1031,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'mNext':UI.ym=ymAdd(UI.ym,1);render(true);break;
  case 'mNow':UI.ym=CUR;render(true);break;
  case 'goMonth':UI.ym=id;render(true);break;
+ case 'moneyMap':openMoneyMap();break;
  case 'goCat':UI.cat=id;UI.q='';UI.txMode='var';go('tx');break;
  case 'txMode':UI.txMode=id;render(true);break;
  case 'cat':UI.cat=id;render();break;
