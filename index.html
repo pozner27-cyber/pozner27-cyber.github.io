@@ -307,6 +307,7 @@ html.night .hero .hsv{color:#9ff0cc}
 .ccv.big .cct b{font-size:21px}.ccv.big .ccn{font-size:19px}
 .ccam{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:10px 14px}.ccam>div{display:flex;flex-direction:column}.ccam small{font-size:12.5px;color:var(--mut)}.ccam .num{font-size:22px;font-weight:700}
 .ccadd{aspect-ratio:1.586;border:2px dashed var(--line);border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mut)}.ccadd b{color:var(--ink)}
+.ccph{margin-bottom:6px}.ccphn{display:block;margin:0 2px 8px;font-size:12.5px}
 .ccsw .chip span{width:34px;height:24px;border-radius:7px;padding:0!important;display:block}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .bkr{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1.5px dashed var(--line)}.bkr .rt{flex:1;display:flex;flex-direction:column}.bkr small{color:var(--mut);font-size:13px}.bkr input{width:110px;text-align:center}
@@ -785,9 +786,10 @@ function openDep(g,sgn,x){const ed=!!x,b=goalBal(g);sgn=ed?(x.amount<0?-1:1):sgn
 const CCD={gold:['linear-gradient(135deg,#b8892f,#f1d58a 48%,#a07424)','#3b2a06'],silver:['linear-gradient(135deg,#8e98a3,#eef2f6 50%,#77818c)','#1f2933'],black:['linear-gradient(135deg,#111114,#3b3b46 60%,#18181c)','#fff'],navy:['linear-gradient(135deg,#0b1a44,#2a4a92)','#fff'],blue:['linear-gradient(135deg,#1747c9,#5d8cf5)','#fff'],sky:['linear-gradient(135deg,#0e7fc2,#6cd0ff)','#fff'],purple:['linear-gradient(135deg,#3c1580,#9064e6)','#fff'],pink:['linear-gradient(135deg,#a3134f,#f06aa5)','#fff'],red:['linear-gradient(135deg,#8c0f22,#e5484d)','#fff'],orange:['linear-gradient(135deg,#b4380a,#fb923c)','#fff'],green:['linear-gradient(135deg,#075e45,#2bbf8a)','#fff'],teal:['linear-gradient(135deg,#0b5f5a,#2dd4bf)','#fff']};
 const CCN={visa:'VISA',mc:'Mastercard',amex:'AMERICAN EXPRESS',diners:'Diners Club',isra:'Isracard',other:''};
 const CCI=['ישראכרט','מקס','כאל','אמריקן אקספרס','דיינרס','לאומי','הפועלים','דיסקונט','מזרחי טפחות','הבינלאומי','אחר'];
+const ccLook=c=>c.design==='photo'&&/^#[0-9a-f]{6}$/i.test(c.g1||'')&&/^#[0-9a-f]{6}$/i.test(c.g2||'')?[`linear-gradient(135deg,${c.g1},${c.g2} 55%,${c.g3&&/^#[0-9a-f]{6}$/i.test(c.g3)?c.g3:c.g1})`,c.tc==='#1f2933'?'#1f2933':'#fff']:CCD[c.design]||CCD.navy;
 const ccOf=(id,ym)=>S.cc.find(x=>x.card===id&&x.ym===ym);
 const ccSum=ym=>S.cc.filter(x=>x.ym===ym&&S.cards.some(c=>c.id===x.card)).reduce((a,x)=>a+(+x.amount||0),0);
-function cardVis(c,big){const[g,t]=CCD[c.design]||CCD.navy,m=c.member&&c.member!=='all'?memOf(c.member).name:'';
+function cardVis(c,big){const[g,t]=ccLook(c),m=c.member&&c.member!=='all'?memOf(c.member).name:'';
  return `<div class="ccv${big?' big':''}" style="--g:${g};--t:${t}"><div class="cct"><b>${esc(c.issuer||'כרטיס אשראי')}</b><svg class="ccw" viewBox="0 0 24 24"><path d="M8 5a10 10 0 0 1 0 14M12 3a14 14 0 0 1 0 18M4 8a6 6 0 0 1 0 8"/></svg></div>
  <svg class="ccchip" viewBox="0 0 46 34"><rect x="1" y="1" width="44" height="32" rx="6" fill="#e9c46a" stroke="#b8892f"/><path d="M1 12h13M1 22h13M32 12h13M32 22h13M14 1v32M32 1v32M14 17h18" stroke="#b8892f" fill="none"/></svg>
  <div class="ccn" dir="ltr">•••• •••• •••• ${esc(c.last4||'0000')}</div>
@@ -802,6 +804,14 @@ function vCredit(){const ym=UI.ym,tot=ccSum(ym),pv=ccSum(ymAdd(ym,-1)),exp=sums(
   <button class="btn sm${x?' ghost':''}" data-act="ccCharge" data-id="${esc(c.id)}" data-ym="${ym}">${x?ic('edit')+'עריכה':ic('plus')+'הזנה'}</button></div></article>`}).join('')+
   (S.cards.length?`<button class="ccadd" data-act="newCard">${ic('plus')}<b>כרטיס נוסף</b></button>`:'')+`</div>`;
  return h}
+function ccColors(file){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{try{
+ const W=96,H=Math.max(1,Math.round(W*im.height/im.width)),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,H);
+ const d=x.getImageData(Math.round(W*.15),Math.round(H*.15),Math.round(W*.7),Math.round(H*.7)).data;URL.revokeObjectURL(url);const P=[];for(let i=0;i<d.length;i+=4)P.push([d[i],d[i+1],d[i+2]]);
+ const lum=p=>(.2126*p[0]+.7152*p[1]+.0722*p[2])/255;P.sort((a,b)=>lum(a)-lum(b));let C=[P[Math.floor(P.length*.15)],P[Math.floor(P.length*.5)],P[Math.floor(P.length*.85)]].map(p=>p.slice());let A=[];
+ for(let it=0;it<10;it++){const S=C.map(()=>[0,0,0,0]);A=P.map(p=>{let bi=0,bd=1e9;C.forEach((c,k)=>{const dd=(p[0]-c[0])**2+(p[1]-c[1])**2+(p[2]-c[2])**2;if(dd<bd){bd=dd;bi=k}});const s=S[bi];s[0]+=p[0];s[1]+=p[1];s[2]+=p[2];s[3]++;return bi});C=C.map((c,k)=>S[k][3]?[S[k][0]/S[k][3],S[k][1]/S[k][3],S[k][2]/S[k][3]]:c)}
+ const cnt=C.map((_,k)=>A.filter(a=>a===k).length),tot=cnt.reduce((a,b)=>a+b,0),ord=C.map((c,k)=>({c,n:cnt[k]})).sort((a,b)=>b.n-a.n);const hx=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+ const main=ord[0].c,two=ord[1]&&ord[1].n>tot*.12,sec=two?ord[1].c:main.map(v=>v*.75);const avg=two?(lum(main)*ord[0].n+lum(sec)*ord[1].n)/(ord[0].n+ord[1].n):lum(main);
+ res({g1:hx(main),g2:hx(sec),g3:hx(main.map(v=>v*.82)),tc:avg>.62?'#1f2933':'#fff'})}catch(e){rej(e)}};im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'))};im.src=url})}
 function openCardView(c){const ms=range(ymAdd(CUR,-11),CUR).reverse(),vals=ms.map(ym=>ccOf(c.id,ym)),got=vals.filter(Boolean),avg=got.length?got.reduce((a,x)=>a+(+x.amount||0),0)/got.length:0,mx=Math.max(1,...got.map(x=>+x.amount||0));
  openSheet(`${c.issuer||'כרטיס'} · ${c.last4||''}`,`<div style="max-width:360px;margin:0 auto 14px">${cardVis(c,1)}</div>
  ${got.length?`<div class="mtot"><small>ממוצע חודשי (${got.length} חודשים)</small>${money(avg)}</div>`:''}
@@ -811,16 +821,19 @@ function openCardEdit(c){const isNew=!c;c=c||{issuer:'ישראכרט',nick:'',ne
  const html=`<form class="f" id="cf"><div class="cprev" style="max-width:340px;margin:0 auto"></div>
  <label class="fl">חברת האשראי / הבנק<input name="issuer" list="ccIss" value="${esc(c.issuer)}" maxlength="24"><datalist id="ccIss">${CCI.map(i=>`<option value="${i}">`).join('')}</datalist></label>
  <div class="fl"><span>סוג הכרטיס</span><div class="chips">${Object.entries({visa:'ויזה',mc:'מאסטרקארד',amex:'אמריקן אקספרס',diners:'דיינרס',isra:'ישראכרט',other:'אחר'}).map(([k,l])=>`<label class="chip"><input class="sr" type="radio" name="network" value="${k}"${k===c.network?' checked':''}><span>${l}</span></label>`).join('')}</div></div>
- <div class="fl"><span>הצבע של הכרטיס</span><div class="chips ccsw">${Object.entries(CCD).map(([k,[g]])=>`<label class="chip"><input class="sr" type="radio" name="design" value="${k}"${k===c.design?' checked':''}><span style="background:${g}"></span></label>`).join('')}</div></div>
+ <div class="fl"><span>הצבע של הכרטיס</span><button type="button" class="btn ghost wide ccph">📷 צילום הכרטיס – הצבעים יועתקו אוטומטית</button><input type="file" accept="image/*" capture="environment" class="ccfile" hidden><small class="note ccphn">התמונה לא נשמרת ולא נשלחת לשום מקום – רק הצבעים שלה. אפשר לצלם את הצד האחורי או לכסות את המספרים.</small><div class="chips ccsw"><label class="chip ccpc"${c.design==='photo'?'':' hidden'}><input class="sr" type="radio" name="design" value="photo"${c.design==='photo'?' checked':''}><span style="background:${c.design==='photo'?ccLook(c)[0]:'#ccc'}"></span></label>${Object.entries(CCD).map(([k,[g]])=>`<label class="chip"><input class="sr" type="radio" name="design" value="${k}"${k===c.design?' checked':''}><span style="background:${g}"></span></label>`).join('')}</div></div>
  <div class="two"><label class="fl">4 ספרות אחרונות<input name="last4" inputmode="numeric" dir="ltr" maxlength="4" value="${esc(c.last4)}" placeholder="1234"></label><label class="fl">יום החיוב בחודש<input name="day" inputmode="numeric" maxlength="2" value="${esc(c.day||'')}" placeholder="10"></label></div>
  <label class="fl">כינוי<input name="nick" value="${esc(c.nick||'')}" maxlength="30" placeholder="למשל: הכרטיס של הסופר"></label>
  ${memChips(c.member||'all')}
  <p class="err" id="cErr" hidden></p><button class="btn wide">${isNew?'הוספת הכרטיס':'שמירה'}</button>
  ${isNew?'':`<button type="button" class="btn danger wide" data-act="delCard" data-id="${esc(c.id)}">${ic('trash')}מחיקת הכרטיס</button>`}</form>`;
  openSheet(isNew?'כרטיס אשראי חדש':'עריכת כרטיס',html,b=>{const f=b.querySelector('#cf'),pv=f.querySelector('.cprev');
-  const rd=()=>{const fd=new FormData(f);return{issuer:String(fd.get('issuer')||'').trim(),nick:String(fd.get('nick')||'').trim(),network:fd.get('network')||'other',last4:String(fd.get('last4')||'').replace(/\D/g,'').slice(0,4),design:fd.get('design')||'navy',member:fd.get('member')||'all',day:Math.min(31,Math.max(0,parseInt(fd.get('day'))||0))}};
+  const ph={g1:c.g1,g2:c.g2,g3:c.g3,tc:c.tc},fi=f.querySelector('.ccfile');f.querySelector('.ccph').onclick=()=>fi.click();
+  fi.onchange=async()=>{const file=fi.files[0];fi.value='';if(!file)return;const btn=f.querySelector('.ccph');btn.textContent='מזהה צבעים…';
+   try{const r=await ccColors(file);Object.assign(ph,r);const pc=f.querySelector('.ccpc');pc.hidden=false;pc.querySelector('span').style.background=ccLook({design:'photo',...ph})[0];pc.querySelector('input').checked=true;up();toast('הצבעים הועתקו מהצילום')}catch(e){toast('לא הצלחתי לקרוא את התמונה')}btn.textContent='📷 צילום מחדש'};
+  const rd=()=>{const fd=new FormData(f);return{issuer:String(fd.get('issuer')||'').trim(),nick:String(fd.get('nick')||'').trim(),network:fd.get('network')||'other',last4:String(fd.get('last4')||'').replace(/\D/g,'').slice(0,4),design:fd.get('design')||'navy',g1:ph.g1,g2:ph.g2,g3:ph.g3,tc:ph.tc,member:fd.get('member')||'all',day:Math.min(31,Math.max(0,parseInt(fd.get('day'))||0))}};
   const up=()=>{pv.innerHTML=cardVis(rd(),1)};up();f.addEventListener('input',up);f.addEventListener('change',up);
-  f.addEventListener('submit',e=>{e.preventDefault();const v=rd();if(!v.issuer){const er=f.querySelector('#cErr');er.textContent='נא לכתוב את שם החברה';er.hidden=false;return}
+  f.addEventListener('submit',e=>{e.preventDefault();const v=rd();if(v.design!=='photo'){delete v.g1;delete v.g2;delete v.g3;delete v.tc}if(!v.issuer){const er=f.querySelector('#cErr');er.textContent='נא לכתוב את שם החברה';er.hidden=false;return}
    snap();if(isNew)S.cards.push({id:uid(),...v});else Object.assign(S.cards.find(x=>x.id===c.id),v);closeSheet();commit();toast(isNew?'הכרטיס נוסף':'נשמר',1)})})}
 function openCharge(c,ym){const x=ccOf(c.id,ym);
  openSheet(`חיוב ${ymName(ym)}`,`<form class="f" id="chf"><div style="max-width:300px;margin:0 auto">${cardVis(c)}</div>
@@ -830,7 +843,7 @@ function openCharge(c,ym){const x=ccOf(c.id,ym);
   f.addEventListener('submit',e=>{e.preventDefault();const a=parseFloat(String(f.amount.value).replace(/[^\d.]/g,''))||0,note=f.note.value.trim();snap();
    S.cc=S.cc.filter(q=>!(q.card===c.id&&q.ym===ym));if(a>0)S.cc.push({id:x?x.id:uid(),card:c.id,ym,amount:a,note});closeSheet();commit();toast(a>0?'החיוב נשמר':'החיוב הוסר',1)})})}
 function openBulk(ym){openSheet(`חיובי אשראי · ${ymName(ym)}`,`<form class="f" id="bkf"><p class="note" style="margin:0">רשמו כמה ירד בכל כרטיס החודש (אפשר להשאיר ריק).</p>
- ${S.cards.map(c=>{const x=ccOf(c.id,ym),[g,t]=CCD[c.design]||CCD.navy;return `<label class="bkr"><span class="mcc" style="background:${g};color:${t}">${esc((c.last4||'').slice(-4))}</span><span class="rt"><b>${esc(c.issuer)}</b><small>${esc(c.nick||CCN[c.network]||'')}</small></span><input name="a_${esc(c.id)}" inputmode="decimal" placeholder="0" value="${x?esc(x.amount):''}"></label>`}).join('')}
+ ${S.cards.map(c=>{const x=ccOf(c.id,ym),[g,t]=ccLook(c);return `<label class="bkr"><span class="mcc" style="background:${g};color:${t}">${esc((c.last4||'').slice(-4))}</span><span class="rt"><b>${esc(c.issuer)}</b><small>${esc(c.nick||CCN[c.network]||'')}</small></span><input name="a_${esc(c.id)}" inputmode="decimal" placeholder="0" value="${x?esc(x.amount):''}"></label>`}).join('')}
  <div class="bkt"></div><button class="btn wide">שמירה</button></form>`,b=>{const f=b.querySelector('#bkf'),t=f.querySelector('.bkt'),num=v=>parseFloat(String(v).replace(/[^\d.]/g,''))||0;
   const up=()=>{t.innerHTML=`<span>סה"כ</span>${moneyT(S.cards.reduce((a,c)=>a+num(f['a_'+c.id].value),0))}`};up();f.addEventListener('input',up);
   f.addEventListener('submit',e=>{e.preventDefault();snap();for(const c of S.cards){const a=num(f['a_'+c.id].value),x=ccOf(c.id,ym);S.cc=S.cc.filter(q=>!(q.card===c.id&&q.ym===ym));if(a>0)S.cc.push({id:x?x.id:uid(),card:c.id,ym,amount:a,note:x?x.note||'':''})}closeSheet();commit();toast('החיובים נשמרו',1)})})}
