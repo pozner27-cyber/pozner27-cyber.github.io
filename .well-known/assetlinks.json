@@ -1,8 +1,26 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.pozner27_cyber.homezy",
-        "sha256_cert_fingerprints": ["FB:50:C7:83:BB:FA:FA:72:6D:D1:E0:01:31:B4:66:53:30:E1:33:B0:F3:F4:4E:C7:B8:19:91:AA:1F:07:4B:FD"]
-      }
-    }]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.pozner27_cyber.homezy",
+      "sha256_cert_fingerprints": [
+        "FB:50:C7:83:BB:FA:FA:72:6D:D1:E0:01:31:B4:66:53:30:E1:33:B0:F3:F4:4E:C7:B8:19:91:AA:1F:07:4B:FD"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.pozner27_cyber.ailife",
+      "sha256_cert_fingerprints": [
+        "99:EA:28:F3:51:30:0B:0F:3C:E9:7E:15:B9:AE:00:A9:D7:68:FD:9E:E6:7B:64:59:76:FA:F9:9D:68:87:B8:0D"
+      ]
+    }
+  }
+]
