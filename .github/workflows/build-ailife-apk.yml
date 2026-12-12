@@ -1,0 +1,56 @@
+name: Build AI LIFE APK
+on:
+  push:
+    paths: ['.github/ailife-apk-options.json', '.github/workflows/build-ailife-apk.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: apk-build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait until the site is live (PWABuilder downloads the icons from it)
+        run: |
+          for i in $(seq 1 40); do
+            if curl -sfI https://pozner27-cyber.github.io/ai-life/icons/icon-512.png >/dev/null && curl -sf https://pozner27-cyber.github.io/ai-life/manifest.webmanifest >/dev/null; then echo live; exit 0; fi
+            sleep 15
+          done
+          echo "site not live yet"; exit 1
+      - name: Build the APK with PWABuilder
+        run: |
+          set -euo pipefail
+          SVC=https://pwabuilder-cloudapk.azurewebsites.net
+          R=$(curl -sSf -X POST "$SVC/enqueuePackageJob" -H 'content-type: application/json' --data @.github/ailife-apk-options.json)
+          ID=$(echo "$R" | jq -r .id); TOKEN=$(echo "$R" | jq -r .accessToken)
+          echo "::add-mask::$TOKEN"
+          QID=$(jq -rn --arg v "$ID" '$v|@uri')
+          for i in $(seq 1 60); do
+            S=$(curl -sSf "$SVC/getPackageJob?id=$QID" -H "Authorization: Bearer $TOKEN")
+            ST=$(echo "$S" | jq -r .status); echo "status: $ST"
+            if [ "$ST" = "Completed" ]; then break; fi
+            if [ "$ST" = "Failed" ]; then echo "$S" | jq -r '.logs[]?'; exit 1; fi
+            sleep 10
+          done
+          [ "$ST" = "Completed" ] || { echo "timed out"; exit 1; }
+          curl -sSf "$SVC/downloadPackageZip?id=$QID" -H "Authorization: Bearer $TOKEN" -o pkg.zip
+          mkdir -p pkg && unzip -o pkg.zip -d pkg && ls -la pkg
+          cp "$(ls pkg/*.apk | head -1)" ai-life/AI-LIFE.apk
+          # Keep HOMEZY's entry: merge this app's fingerprint into the shared assetlinks.json
+          PKG=$(jq -r .packageId .github/ailife-apk-options.json)
+          mkdir -p .well-known
+          [ -f .well-known/assetlinks.json ] || echo '[]' > .well-known/assetlinks.json
+          jq -s --arg pkg "$PKG" '(.[0] | map(select(.target.package_name != $pkg))) + .[1]' .well-known/assetlinks.json pkg/assetlinks.json > merged.json
+          mv merged.json .well-known/assetlinks.json
+          cat .well-known/assetlinks.json
+          rm -rf pkg pkg.zip
+      - name: Publish the APK on the site
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ai-life/AI-LIFE.apk .well-known/assetlinks.json
+          git commit -m "Add AI LIFE Android APK"
+          for i in 1 2 3; do git pull --rebase && git push && break; sleep 5; done
