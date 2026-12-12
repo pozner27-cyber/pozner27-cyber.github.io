@@ -4,7 +4,6 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
-  if(new URL(r.url).pathname.startsWith('/ai-life/'))return; // AI LIFE has its own service worker
   const isPage=r.mode==='navigate'||r.url.endsWith('/index.html');
   if(isPage){
     // network first, so updates show up right away; cached copy when offline
