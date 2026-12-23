@@ -869,9 +869,25 @@ function wCard(w){const[pl,pc]=PR[w.priority]||PR[3];const c=catOf(w.cat),m=memO
 
 /* ---------- sheets ---------- */
 let askFns=[],curTx=null;
-function openSheet(title,html,mount){$('#sheetBody').innerHTML=`<header class="sh"><h2>${esc(title)}</h2><button class="ib sm" data-act="close" aria-label="סגירה">${ic('x')}</button></header>`+html;
- const s=$('#sheet');s.hidden=false;$('#scrim').hidden=false;s.scrollTop=0;document.body.style.overflow='hidden';if(mount)mount($('#sheetBody'))}
-function closeSheet(){$('#sheet').hidden=true;$('#scrim').hidden=true;document.body.style.overflow=''}
+const SHEETS=[];
+function showSheet(e){$('#sheetBody').innerHTML=`<header class="sh"><h2>${esc(e.title)}</h2><button class="ib sm" data-act="close" aria-label="סגירה">${ic('x')}</button></header>`+e.html;
+ const s=$('#sheet');s.hidden=false;$('#scrim').hidden=false;s.scrollTop=0;document.body.style.overflow='hidden';if(e.mount)e.mount($('#sheetBody'))}
+function openSheet(title,html,mount){const e={title,html,mount},open=!$('#sheet').hidden&&SHEETS.length;
+ if(open&&SHEETS[SHEETS.length-1].title===title){SHEETS[SHEETS.length-1]=e}
+ else{if(!open)SHEETS.length=0;SHEETS.push(e);try{history.pushState({tab:UI.tab,s:SHEETS.length},'')}catch(x){}}
+ showSheet(e)}
+function hideSheet(){$('#sheet').hidden=true;$('#scrim').hidden=true;document.body.style.overflow=''}
+function closeSheet(){const was=SHEETS.length;SHEETS.length=0;hideSheet();if(was)try{history.replaceState({tab:UI.tab,s:0},'')}catch(x){}}
+let lastBack=0;
+addEventListener('popstate',e=>{const st=e.state||{tab:'home',s:0,root:1};let changed=false;
+ if(SHEETS.length&&(st.s||0)<SHEETS.length){SHEETS.length=st.s||0;changed=true;if(SHEETS.length)showSheet(SHEETS[SHEETS.length-1]);else hideSheet()}
+ else if(!$('#sheet').hidden){SHEETS.length=0;hideSheet();changed=true}
+ if(!changed&&st.tab&&st.tab!==UI.tab){UI.tab=st.tab;try{localStorage.setItem(K+'.tab',UI.tab)}catch(x){}render(true);scrollTo(0,0);changed=true}
+ if(st.root){if(changed){try{history.pushState({tab:UI.tab,s:0},'')}catch(x){}return}
+  if(UI.tab!=='home'){UI.tab='home';try{localStorage.setItem(K+'.tab','home')}catch(x){}render(true);scrollTo(0,0);try{history.pushState({tab:'home',s:0},'')}catch(x){}return}
+  if(Date.now()-lastBack<2200){history.back();return}
+  lastBack=Date.now();toast('לחצו שוב על "חזרה" כדי לצאת');try{history.pushState({tab:'home',s:0},'')}catch(x){}return}
+ if(!changed)history.back()});
 function ask(title,text,btns){askFns=btns.map(b=>b.fn);openSheet(title,`<p class="note" style="font-size:15px;margin:0 0 16px">${esc(text)}</p><div class="stackb">${btns.map((b,i)=>`<button class="btn wide ${b.c||''}" data-act="askBtn" data-i="${i}">${esc(b.l)}</button>`).join('')}<button class="btn ghost wide" data-act="close">ביטול</button></div>`)}
 function newDraft(rec){return{mode:'new',type:'expense',amount:'',name:'',cat:'shop',member:'all',date:defDate(),rec:!!rec,day:Math.min(28,DAY),note:''}}
 function readDraft(f,d){const fd=new FormData(f);return{...d,type:fd.get('type')||d.type,amount:fd.get('amount')||'',name:fd.get('name')||'',cat:fd.get('cat')||d.cat,member:fd.get('member')||d.member,cats:fd.getAll('cat'),mems:fd.getAll('member'),date:fd.get('date')||d.date,rec:d.mode==='new'?!!fd.get('rec'):d.rec,day:fd.get('day')||d.day,note:fd.get('note')||''}}
@@ -1018,7 +1034,7 @@ function tryImport(text){let o=null;try{o=JSON.parse(text)}catch(e){}
  ask('שחזור מגיבוי',`בגיבוי יש ${o.tx.length} תנועות, ${o.rec.length} פעולות קבועות ו-${o.wish.length} פריטים ברשימת הקניות. הנתונים הנוכחיים יוחלפו.`,[{l:'שחזור',fn(){snap();S=o;closeSheet();commit();toast('הנתונים שוחזרו',1)}}])}
 
 /* ---------- events ---------- */
-function go(t){UI.tab=t;try{localStorage.setItem(K+'.tab',t)}catch(e){}closeSheet();render(true);scrollTo(0,0)}
+function go(t){const prev=UI.tab;closeSheet();UI.tab=t;try{localStorage.setItem(K+'.tab',t)}catch(e){}if(t!==prev)try{history.pushState({tab:t,s:0},'')}catch(e){}render(true);scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;
  switch(a){
  case 'tab':go(id);break;
@@ -1403,9 +1419,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 const joinParam=new URLSearchParams(location.search).get('join');
 
 if(fresh&&!joinParam)persist();
+try{history.replaceState({tab:UI.tab,s:0,root:1},'');history.pushState({tab:UI.tab,s:0},'')}catch(e){}
 render(true);
 syncResume();
-if(joinParam){try{history.replaceState(null,'',location.pathname)}catch(e){}if(FB_CONFIG)setTimeout(()=>ask('הזמנה לתקציב משותף','הוזמנתם להצטרף לתקציב משפחתי משותף. אחרי ההצטרפות, כל מה שמזינים כאן יופיע מיד אצל כל בני המשפחה – וגם להפך. הנתונים שכרגע בטלפון הזה יוחלפו בנתונים המשותפים.',[{l:'הצטרפות',fn(){syncJoin(joinParam)}}]),300)}
+if(joinParam){try{history.replaceState(history.state,'',location.pathname)}catch(e){}if(FB_CONFIG)setTimeout(()=>ask('הזמנה לתקציב משותף','הוזמנתם להצטרף לתקציב משפחתי משותף. אחרי ההצטרפות, כל מה שמזינים כאן יופיע מיד אצל כל בני המשפחה – וגם להפך. הנתונים שכרגע בטלפון הזה יוחלפו בנתונים המשותפים.',[{l:'הצטרפות',fn(){syncJoin(joinParam)}}]),300)}
 if(fresh&&!joinParam)setTimeout(()=>ask('ברוכים הבאים ל-Homezy','האפליקציה ריקה ומוכנה לנתונים שלכם. רוצים קודם להציץ איך היא נראית עם נתוני דוגמה של משפחה בדויה?',[{l:'להתחיל עם הנתונים שלי',fn(){closeSheet()}},{l:'יש לי חשבון – התחברות',c:'ghost',fn(){closeSheet();openSettings()}},{l:'להציץ בנתוני דוגמה',c:'ghost',fn(){S=sample();closeSheet();commit();toast('אלה נתוני דוגמה. כדי להתחיל באמת: הגדרות ← התחלה מאפס')}}]),400);
 try{if('serviceWorker' in navigator&&TOP&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 }
