@@ -67,6 +67,31 @@ html.night .hero .hl,html.night .hero .ml,html.night .hero .st3 small,html.night
 html.night .hero .big,html.night .hero .big .num{color:#fff}
 html.night .hero .st3>*{background:rgba(255,255,255,.1);color:#fff}
 html.night .hero .meter{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.08)}
+/* light theme at night: soft dusk instead of dark night */
+html.night[data-theme=light] .hero{--sky1:#c7d0ff;--sky2:#f6dcef;--hill1:#93dcb2;--hill2:#69c897;color:var(--ink)}
+html.night[data-theme=light] .hero .hl,html.night[data-theme=light] .hero .ml,html.night[data-theme=light] .hero .st3 small,html.night[data-theme=light] .hero .st3 .go{color:var(--mut)}
+html.night[data-theme=light] .hero .big,html.night[data-theme=light] .hero .big .num{color:var(--ink)}
+html.night[data-theme=light] .hero .st3>*{background:rgba(255,255,255,.82);color:var(--ink)}
+html.night[data-theme=light] .hero .meter{background:rgba(255,255,255,.6);border-color:rgba(0,0,0,.05)}
+html.night[data-theme=light] .hero .hsv{color:#138a5e}
+html.night[data-theme=light] .hero .tw{fill:#8f82db}
+html.night[data-theme=light] #splash{background:linear-gradient(180deg,#c3ccff 0%,#e4d7f7 55%,#f9e4ec 100%)}
+html.night[data-theme=light] .sp-stars i{background:#8f82db}
+html.night[data-theme=light] .sp-cloud{opacity:.55}html.night[data-theme=light] .sp-hills .h1{fill:#93dcb2}html.night[data-theme=light] .sp-hills .h2{fill:#69c897}
+html.night[data-theme=light] .sp-title{color:#2d2a4a}html.night[data-theme=light] .sp-tag{color:#6b6790}html.night[data-theme=light] .sp-shadow{background:rgba(0,0,0,.12)}
+@media (prefers-color-scheme: light){
+html.night:not([data-theme]) .hero{--sky1:#c7d0ff;--sky2:#f6dcef;--hill1:#93dcb2;--hill2:#69c897;color:var(--ink)}
+html.night:not([data-theme]) .hero .hl,html.night:not([data-theme]) .hero .ml,html.night:not([data-theme]) .hero .st3 small,html.night:not([data-theme]) .hero .st3 .go{color:var(--mut)}
+html.night:not([data-theme]) .hero .big,html.night:not([data-theme]) .hero .big .num{color:var(--ink)}
+html.night:not([data-theme]) .hero .st3>*{background:rgba(255,255,255,.82);color:var(--ink)}
+html.night:not([data-theme]) .hero .meter{background:rgba(255,255,255,.6);border-color:rgba(0,0,0,.05)}
+html.night:not([data-theme]) .hero .hsv{color:#138a5e}
+html.night:not([data-theme]) .hero .tw{fill:#8f82db}
+html.night:not([data-theme]) #splash{background:linear-gradient(180deg,#c3ccff 0%,#e4d7f7 55%,#f9e4ec 100%)}
+html.night:not([data-theme]) .sp-stars i{background:#8f82db}
+html.night:not([data-theme]) .sp-cloud{opacity:.55}html.night:not([data-theme]) .sp-hills .h1{fill:#93dcb2}html.night:not([data-theme]) .sp-hills .h2{fill:#69c897}
+html.night:not([data-theme]) .sp-title{color:#2d2a4a}html.night:not([data-theme]) .sp-tag{color:#6b6790}html.night:not([data-theme]) .sp-shadow{background:rgba(0,0,0,.12)}
+}
 .tw{animation:tw 2.6s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}
 .moonf{animation:bob 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 .big{font-size:clamp(36px,12vw,50px);font-weight:700;line-height:1.05;margin:2px 0 4px;color:var(--ink)}
