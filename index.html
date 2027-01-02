@@ -357,6 +357,11 @@ html.night .hero .hsv{color:#9ff0cc}
 #lockScr{position:fixed;inset:0;z-index:9999;background:var(--bg);display:grid;place-items:center;transition:opacity .3s}#lockScr.out{opacity:0}.lkbox{display:flex;flex-direction:column;align-items:center;gap:6px;width:min(320px,90vw)}.lkic{font-size:44px}.lkbox>b{font-size:22px}.lkbox>small{color:var(--mut)}
 .lkdots{display:flex;gap:14px;margin:14px 0 4px}.lkdots i{width:16px;height:16px;border-radius:50%;border:2px solid var(--pri)}.lkdots i.on{background:var(--pri)}.lkdots.shake{animation:shk .4s}@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 .lkerr{min-height:20px;margin:0;color:var(--exp);font-size:14px}.lkpad{direction:ltr;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%}.lkpad button{height:64px;border-radius:20px;background:var(--card);border:2px solid var(--line);font:inherit;font-size:24px;font-weight:600;color:var(--ink)}.lkpad button:active{transform:scale(.94)}.lkfg{margin-top:14px}
+.hsw{position:relative}.hsa{display:none;position:absolute;top:50%;transform:translateY(-55%);z-index:2;width:36px;height:36px;border-radius:50%;background:var(--card);border:2px solid var(--line);color:var(--ink);font-size:22px;line-height:1;box-shadow:0 4px 12px -4px rgba(0,0,0,.35)}
+.hsw.ovf .hsa{display:grid;place-items:center}.hsa.r{right:-6px}.hsa.l{left:-6px}.hsw.atS .hsa.r,.hsw.atE .hsa.l{display:none}
+.hsw.ovf .hsx{padding-inline:30px}
+.txsum{margin-top:12px}.txt{display:flex;flex-direction:column}.txt small{color:var(--mut);font-size:13.5px}.txt .num{font-size:34px;font-weight:700;color:var(--ink)}.txt span{font-size:13px;color:var(--mut)}
+.txm{margin-top:10px;border-top:2px dotted var(--line);padding-top:6px}.txmr{display:flex;align-items:center;gap:10px;padding:6px 0}.txmr .rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.txmr .rt b{font-weight:600}.txmr .bar{display:block}.txmr .amt{display:flex;flex-direction:column;align-items:flex-end;font-weight:700}.txmr .amt small{font-size:12px;color:var(--mut);font-weight:500}.txmr.tot{border-top:1.5px dashed var(--line);margin-top:2px;padding-top:8px}.txmr.tot b{font-size:16px}
 .bdg{margin:14px 0 4px}.bdh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.bdh b{flex:1;font-weight:600}.bdg>.bar{display:block;margin-bottom:4px}
 .guess{margin:0 0 10px;font-size:13px;color:#8a5a00;background:#fff1c7;padding:4px 10px;border-radius:999px;display:inline-block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -710,7 +715,8 @@ function render(anim){
  else{delete ht.dataset.act;ht.removeAttribute('role');ht.removeAttribute('aria-label');ht.classList.remove('noname')}
  $('#hSub').textContent=sub;ht.textContent=t;
  const mb=$('#monthBar');mb.hidden=UI.tab==='wish'||UI.tab==='save';if(!mb.hidden)mb.innerHTML=monthBar();
- const v=$('#view');v.dataset.tab=UI.tab;v.classList.toggle('anim',!!anim);v.innerHTML=({home:vHome,tx:vTx,fam:vFam,wish:vWish,save:vSaving,cc:vCredit})[UI.tab]();if(anim)countUp();
+ const v=$('#view'),oc=$('#catRow'),osl=oc?oc.scrollLeft:0;v.dataset.tab=UI.tab;v.classList.toggle('anim',!!anim);v.innerHTML=({home:vHome,tx:vTx,fam:vFam,wish:vWish,save:vSaving,cc:vCredit})[UI.tab]();if(anim)countUp();
+ const nc=$('#catRow');if(nc){if(oc)nc.scrollLeft=osl;hsUpd(nc);nc.addEventListener('scroll',()=>hsUpd(nc),{passive:true})}
  document.querySelectorAll('.nav [data-act=tab]').forEach(b=>b.dataset.id===UI.tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
  $('#warn').hidden=store;
 }
@@ -754,11 +760,18 @@ function vHome(){
  const op=S.wish.filter(w=>!w.done).sort(byPrio).slice(0,3);
  if(op.length)h+=`<section class="card"><h2>הבא בתור לקנייה<button class="link" data-act="tab" data-id="wish">לרשימה</button></h2>${op.map(w=>`<button class="row" data-act="tab" data-id="wish"><span class="pill" style="--c:${PR[w.priority][1]}">${PR[w.priority][0]}</span><span class="rt"><b>${esc(w.name)}</b></span>${money(w.price)}</button>`).join('')}</section>`;
  return h}
+function hsUpd(r){const w=r.parentElement;if(!w)return;const max=r.scrollWidth-r.clientWidth,x=Math.abs(r.scrollLeft);w.classList.toggle('ovf',max>4);w.classList.toggle('atS',x<4);w.classList.toggle('atE',x>max-4)}
+addEventListener('resize',()=>{const r=$('#catRow');if(r)hsUpd(r)});
 function txList(){
  const vars=itemsOf(UI.ym).filter(i=>!i.fixed);let f=vars;
  if(UI.cat)f=f.filter(i=>catsOf(i).includes(UI.cat));
  const q=UI.q.trim();if(q)f=f.filter(i=>[i.name,i.note,catNames(i),memNames(i)].join(' ').includes(q));
- const s=sums(f);let h=`<div class="sumline"><span>הוצאות: ${money(s.exp)}</span><span>הכנסות: ${money(s.inc)}</span></div>`;
+ const sh=i=>UI.cat?catShare(i,UI.cat):i.amount,ex=f.filter(i=>i.type==='expense'),inc=f.filter(i=>i.type==='income').reduce((a,i)=>a+sh(i),0),tot=ex.reduce((a,i)=>a+sh(i),0);
+ const bm={};for(const i of ex){const ms=memsOf(i);for(const m of ms)bm[m]=(bm[m]||0)+sh(i)/ms.length}
+ const mem=Object.entries(bm).filter(([,v])=>v>0.004).sort((a,b)=>b[1]-a[1]);
+ let h=`<section class="card txsum"><div class="txt"><small>סך ההוצאות${UI.cat?' ב'+esc(catOf(UI.cat).name):''}${q?' בחיפוש':''} · ${ymName(UI.ym)}</small>${money(tot)}<span>${ex.length} הוצאות${inc?` · הכנסות ${moneyT(inc)}`:''}</span></div>
+ ${mem.length?`<div class="txm">${mem.map(([id,v])=>{const m=memOf(id),p=tot?Math.round(v/tot*100):0;return `<div class="txmr">${avatar(m,34)}<span class="rt"><b>${esc(m.name)}</b><span class="bar"><i style="width:${Math.max(2,p)}%;background:${esc(m.color)}"></i></span></span><span class="amt">${moneyT(v)}<small>${p}%</small></span></div>`}).join('')}
+ ${mem.length>1?`<div class="txmr tot"><span class="rt"><b>סה"כ</b></span><span class="amt">${moneyT(tot)}</span></div>`:''}</div>`:''}</section>`;
  if(!f.length)return h+`<div class="card" style="margin-top:12px">${empty(vars.length?'לא נמצאו תנועות שמתאימות לסינון':'אין עדיין תנועות שוטפות בחודש הזה. לחצו על + כדי להוסיף.')}</div>`;
  const g={};f.slice().sort((a,b)=>b.date.localeCompare(a.date)).forEach(i=>(g[i.date]=g[i.date]||[]).push(i));
  return h+Object.entries(g).map(([d,a])=>`<h3 class="dh">${esc(dayName(d))}</h3><div class="card list">${a.map(i=>row(i)).join('')}</div>`).join('')}
@@ -772,7 +785,7 @@ function vTx(){
   const used=[...new Set(vars.flatMap(catsOf))];
   h+=`<div class="txtools"><button class="btn sm ghost" data-act="import">${ic('down')}ייבוא פירוט אשראי</button><button class="btn sm ghost" data-act="reports">${ic('pie')}דוחות</button></div>`;
   h+=`<div class="srch">${ic('search')}<input id="q" type="search" placeholder="חיפוש לפי שם, קטגוריה או בן בית" value="${esc(UI.q)}" aria-label="חיפוש תנועות"></div>`;
-  h+=`<div class="hsx"><button class="fc" aria-pressed="${!UI.cat}" data-act="cat" data-id="">הכל</button>${used.map(id=>{const c=catOf(id);return `<button class="fc" style="--c:${esc(c.color)}" aria-pressed="${UI.cat===id}" data-act="cat" data-id="${esc(id)}"><i class="d"></i>${esc(c.name)}</button>`}).join('')}</div>`;
+  h+=`<div class="hsw"><button class="hsa r" data-act="hsScroll" data-d="1" aria-label="קטגוריות קודמות">›</button><div class="hsx" id="catRow"><button class="fc" aria-pressed="${!UI.cat}" data-act="cat" data-id="">הכל</button>${used.map(id=>{const c=catOf(id);return `<button class="fc" style="--c:${esc(c.color)}" aria-pressed="${UI.cat===id}" data-act="cat" data-id="${esc(id)}"><i class="d"></i>${esc(c.name)}</button>`}).join('')}</div><button class="hsa l" data-act="hsScroll" data-d="-1" aria-label="קטגוריות נוספות">‹</button></div>`;
   h+=`<div id="txList">${txList()}</div>`;
  }else{
   const sec=(t,a)=>{const tot=a.reduce((x,r)=>x+ +r.amount,0);return `<h3 class="dh">${t}${money(tot)}</h3><div class="card list">${a.length?a.map(r=>recRow(r)).join(''):empty('אין עדיין')}</div>`};
@@ -1154,6 +1167,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'goCat':UI.cat=id;UI.q='';UI.txMode='var';go('tx');break;
  case 'txMode':UI.txMode=id;render(true);break;
  case 'cat':UI.cat=id;render();break;
+ case 'hsScroll':{const r=b.parentElement.querySelector('.hsx');if(r)r.scrollBy({left:-(+b.dataset.d)*Math.max(200,r.clientWidth*.7),behavior:'smooth'});break}
  case 'editTx':{const t=S.tx.find(x=>x.id===id);if(t)openTx({mode:'editTx',...t});break}
  case 'editRec':{const r=S.rec.find(x=>x.id===id);if(r)openTx({mode:'editRec',...r,rec:true});break}
  case 'member':openMember(id,'m');break;
