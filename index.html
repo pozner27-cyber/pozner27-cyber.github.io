@@ -364,6 +364,10 @@ html.night .hero .hsv{color:#9ff0cc}
 .txm{margin-top:10px;border-top:2px dotted var(--line);padding-top:6px}.txmr{display:flex;align-items:center;gap:10px;padding:6px 0}.txmr .rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}.txmr .rt b{font-weight:600}.txmr .bar{display:block}.txmr .amt{display:flex;flex-direction:column;align-items:flex-end;font-weight:700}.txmr .amt small{font-size:12px;color:var(--mut);font-weight:500}.txmr.tot{border-top:1.5px dashed var(--line);margin-top:2px;padding-top:8px}.txmr.tot b{font-size:16px}
 .hpend{display:inline-flex;margin:6px 0 0 6px;font-size:13.5px;font-weight:600;padding:4px 12px;border-radius:99px;background:light-dark(rgba(255,255,255,.7),rgba(255,255,255,.1));color:inherit}
 .f:not([data-t=expense]) .onlyExp{display:none!important}
+.rptact{margin:10px 0 2px}
+.pdfdoc{position:fixed;left:-10000px;top:0;width:760px;padding:28px 30px;background:#fff;color:#2d2a4a;color-scheme:light;font-family:inherit;--ink:#2d2a4a;--mut:#6b6790;--soft:#f3f1fb;--line:#e6e2f5;--card:#fff}
+.pdfdoc header{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #5b6cff;padding-bottom:12px;margin-bottom:8px}.pdfdoc header b{font-size:26px;color:#5b6cff;display:block}.pdfdoc header span{color:#6b6790;font-size:14px}.pdfdoc h1{margin:0;font-size:24px;text-align:start}.pdh{text-align:start}
+.pdfdoc .rrow{break-inside:avoid}.pdfdoc .ico{flex:none}
 .bdg{margin:14px 0 4px}.bdh{display:flex;align-items:center;gap:10px;margin-bottom:6px}.bdh b{flex:1;font-weight:600}.bdg>.bar{display:block;margin-bottom:4px}
 .guess{margin:0 0 10px;font-size:13px;color:#8a5a00;background:#fff1c7;padding:4px 10px;border-radius:999px;display:inline-block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -499,6 +503,7 @@ const PR={5:['דחוף','#d64545'],4:['עדיפות גבוהה','#e5762b'],3:['�
 const PALETTE=['#2b59c3','#e89a10','#e2557a','#3f8f89','#8a63d2','#b7773a','#64748b','#d64545','#2f8fcf','#138a5e','#c2410c','#0f766e'];
 const ICONS=['tag','home','book','cart','shield','star','paw','bolt','heart','car','wallet','coins','gift','user'];
 const P={
+share:'<circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/>',
 card:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6.5 15h4"/>',
 pig:'<path d="M18.5 9.3c1 .5 1.8 1.4 2 2.7H19c-.4 1.3-1.2 2.3-2.2 3V19h-2.6v-2h-4v2H7.6v-3.3C5.9 14.6 5 13 5 11.2 5 7.9 8.1 5.5 12 5.5c1.1 0 2.1.2 3 .5L17.6 4v3.4c.4.5.7 1.2.9 1.9z"/><circle cx="15.5" cy="10" r=".7" fill="currentColor"/><path d="M10 8.3h3"/>',
 home:'<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
@@ -1160,6 +1165,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case 'lockSet':openLockSetup();break;
  case 'rptMode':openReports(id);break;
  case 'exportX':exportXlsx();break;
+ case 'pdfShare':pdfAction(true,b);break;
+ case 'pdfDl':pdfAction(false,b);break;
  case 'impPick':{const fi=$('#stmtFile');if(fi)fi.click();break}
  case 'impGo':if(IMP)doImport();break;
  case 'newCard':openCardEdit(null);break;
@@ -1472,7 +1479,7 @@ async function scanReceipt(file){const f=$('#txf');if(!f)return;const bt=f.query
 function catTotals(ym){const g={};for(const i of itemsOf(ym))if(i.type==='expense')for(const c of catsOf(i))g[c]=(g[c]||0)+catShare(i,c);return g}
 function chg(a,b){if(!b)return '';const p=Math.round((a-b)/b*100);if(!p)return '<span class="chg">ללא שינוי</span>';return `<span class="chg ${p>0?'up':'dn'}">${p>0?'▲':'▼'} ${Math.abs(p)}%</span>`}
 let RPT='m';
-function openReports(mode){RPT=mode||RPT;const ym=UI.ym,y=ym.slice(0,4);let h=`<div class="seg"><button aria-pressed="${RPT==='m'}" data-act="rptMode" data-id="m">${ymName(ym)}</button><button aria-pressed="${RPT==='y'}" data-act="rptMode" data-id="y">שנת ${y}</button></div>`;
+function reportBody(){const ym=UI.ym,y=ym.slice(0,4);let h='';
  if(RPT==='m'){const s0=sums(itemsOf(ym)),pv=ymAdd(ym,-1),ly=ymAdd(ym,-12),s1=sums(itemsOf(pv)),s2=sums(itemsOf(ly));
   h+=`<div class="rgrid"><div><small>הוצאות</small><b>${moneyT(s0.exp)}</b>${chg(s0.exp,s1.exp)}<em>מול ${MN[+pv.slice(5)-1]}</em></div><div><small>הכנסות</small><b>${moneyT(s0.inc)}</b>${chg(s0.inc,s1.inc)}<em>מול ${MN[+pv.slice(5)-1]}</em></div>
   <div><small>הוצאות מול שנה שעברה</small><b>${s2.exp?moneyT(s2.exp):'—'}</b>${chg(s0.exp,s2.exp)}<em>${ymName(ly)}</em></div><div><small>נשאר בסוף החודש</small><b class="${s0.bal<0?'neg':''}">${moneyT(s0.bal)}</b><em>${s0.inc?Math.round(Math.max(0,s0.bal+s0.sav)/s0.inc*100)+'% מההכנסות נחסכו':''}</em></div></div>`;
@@ -1487,8 +1494,29 @@ function openReports(mode){RPT=mode||RPT;const ym=UI.ym,y=ym.slice(0,4);let h=`<
   <div class="ybars">${data.map(d=>`<div><span class="yb"><i class="li" style="height:${Math.round(d.inc/mx*100)}%"></i><i class="le" style="height:${Math.round(d.exp/mx*100)}%"></i></span><small>${MN[+d.m.slice(5)-1].slice(0,3)}</small></div>`).join('')}</div>`;
   const g={};for(const d of data){const t=catTotals(d.m);for(const k in t)g[k]=(g[k]||0)+t[k]}const ids=Object.keys(g).sort((x,z)=>g[z]-g[x]);
   h+=`<h3 class="dh">לאן הלך הכסף השנה</h3>`+ids.map(id=>{const c=catOf(id),pc=exp?Math.round(g[id]/exp*100):0;return `<div class="rrow"><span class="ico sm" style="--c:${esc(c.color)}">${ic(c.icon)}</span><span class="rt"><b>${esc(c.name)}</b><small>${pc}% · ממוצע ${moneyT(g[id]/Math.max(1,act.length))} לחודש</small></span><span class="amt">${moneyT(g[id])}</span></div>`}).join('')}
- h+=`<div class="stackb" style="margin-top:16px"><button class="btn wide" data-act="exportX">${ic('down')}ייצוא לאקסל – שנת ${y}</button></div>`;
+ return h}
+function openReports(mode){RPT=mode||RPT;const ym=UI.ym,y=ym.slice(0,4);let h=`<div class="seg"><button aria-pressed="${RPT==='m'}" data-act="rptMode" data-id="m">${ymName(ym)}</button><button aria-pressed="${RPT==='y'}" data-act="rptMode" data-id="y">שנת ${y}</button></div>`;
+ h+=`<div class="row2 rptact"><button class="btn sm" data-act="pdfShare">${ic('share')}שיתוף</button><button class="btn sm ghost" data-act="pdfDl">${ic('down')}הורדת PDF</button></div>`+reportBody();
+ h+=`<div class="stackb" style="margin-top:16px"><button class="btn ghost wide" data-act="exportX">${ic('down')}ייצוא לאקסל – שנת ${y}</button></div>`;
  openSheet('דוחות',h)}
+const loadScript=(src,glob)=>new Promise((res,rej)=>{if(glob())return res(glob());const sc=document.createElement('script');sc.src=src;sc.onload=()=>res(glob());sc.onerror=()=>rej(new Error('load'));document.head.appendChild(sc)});
+async function reportPdf(){const [h2c,jsp]=await Promise.all([loadScript('https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js',()=>window.htmlToImage),loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js',()=>window.jspdf&&window.jspdf.jsPDF)]);
+ const ym=UI.ym,per=RPT==='m'?ymName(ym):'שנת '+ym.slice(0,4),fam=famName();
+ const el=document.createElement('div');el.className='pdfdoc';el.setAttribute('dir','rtl');
+ el.innerHTML=`<header><div><b>Homezy</b><span>${esc(fam?'משפחת '+fam:'תקציב משק הבית')}</span></div><div class="pdh"><h1>דוח ${RPT==='m'?'חודשי':'שנתי'}</h1><span>${esc(per)} · הופק ב-${new Date().toLocaleDateString('he-IL')}</span></div></header>`+reportBody();
+ document.body.appendChild(el);await new Promise(r=>setTimeout(r,60));
+ try{const cv=await h2c.toCanvas(el,{pixelRatio:2,backgroundColor:'#ffffff',cacheBust:false,style:{left:'0',position:'static'}});
+  const pdf=new jsp({unit:'mm',format:'a4',orientation:'portrait'}),pw=210,ph=297,m=8,iw=pw-2*m,pxPerMm=cv.width/iw,pageH=Math.floor((ph-2*m)*pxPerMm);
+  for(let y=0,pg=0;y<cv.height;y+=pageH,pg++){const h=Math.min(pageH,cv.height-y),c=document.createElement('canvas');c.width=cv.width;c.height=h;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,h);x.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+   if(pg)pdf.addPage();pdf.addImage(c.toDataURL('image/jpeg',.92),'JPEG',m,m,iw,h/pxPerMm)}
+  return{blob:pdf.output('blob'),name:`Homezy-דוח-${RPT==='m'?ym:ym.slice(0,4)}.pdf`,title:`דוח Homezy – ${per}`}}
+ finally{el.remove()}}
+async function pdfAction(share,btn){const old=btn.innerHTML;btn.disabled=true;btn.textContent='מכין PDF…';
+ try{const r=await reportPdf(),file=new File([r.blob],r.name,{type:'application/pdf'});
+  if(share&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:r.title,text:r.title})}catch(e){if(e.name!=='AbortError')throw e}}
+  else{const u=URL.createObjectURL(r.blob),a=document.createElement('a');a.href=u;a.download=r.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast(share?'השיתוף לא נתמך כאן – הקובץ ירד למכשיר':'ה-PDF ירד למכשיר')}}
+ catch(e){console.error('pdf',e);toast(e.message==='load'?'צריך חיבור לאינטרנט בשביל יצירת PDF':'יצירת ה-PDF לא הצליחה')}
+ btn.disabled=false;btn.innerHTML=old}
 async function exportXlsx(){const y=UI.ym.slice(0,4);let X;try{X=await loadXLSX()}catch(e){toast('צריך חיבור לאינטרנט בשביל הייצוא');return}
  const ms=Array.from({length:12},(_,k)=>y+'-'+pad(k+1)).filter(m=>m<=CUR||m<=UI.ym);
  const tx=[['תאריך','סוג','תיאור','סכום','קטגוריה','בן בית','קבועה','שולם ב','הערה']];
